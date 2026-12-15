@@ -1,0 +1,11 @@
+# LUMOVITA V3.0 — Research Gap & Defensible Novelty Statement
+
+Based strictly on the verified peer-reviewed literature matrix ([LUMOVITA_LITERATURE_COMPARISON.csv](file:///C:/Users/swara/OneDrive/Desktop/PDOCS/LV/LUMOVITA_V3/reports/LUMOVITA_LITERATURE_COMPARISON.csv)), **LUMOVITA V3.0 is NOT claimed as the first solar-powered phototherapy unit** (`LR01`, `LR02`), nor the first Lambertian LED uniformity formulation (`LR06`), nor the first multipanel PBM irradiance mapper (`LR07`).
+
+## Specific Defensible Computational Research Gap
+Existing work solves individual engineering domains in isolation:
+1. **Optical-Only vs Wavelength-Fair Geometry:** Prior array optimizers (`LR04`, `LR06`) address single-band arrays. Applying naive dual-wavelength (`660 + 850 nm`) combined-irradiance optimization at close working distance (`z = 20 mm`) was shown in our Step 0 audit to mask severe single-channel hotspots (`15.95%` Red / `19.44%` NIR CV), whereas enforcing wavelength-fair checkerboard SciPy optimization lowers worst-channel CV from `7.95%` to `3.06%` at balanced energy.
+2. **Open-Loop Timers vs Coupled Electro-Opto-Thermal MPC:** Existing portable battery PBM patches (`LR03`) rely on fixed timers and manual cooling assumptions. Integrating distance-adaptive fluence quadrature, datasheet-verified boost switch-current derating (`TPS61165 I_LIM = 0.96 A` below `3.28 V`), and two-tier receding-horizon thermal management cuts hot-ambient session battery demand (`-50.7%` vs constant fan at nominal geometry) while eliminating low-voltage and distance-step errors against separated perturbed plants.
+3. **Closed-Loop Energy Scheduling Across Full-Year Weather:** Connecting real-climate thermal demand (`0.508–0.566 Wh` across `20–39.5°C`) directly to `8,784 h` NASA POWER `2024` Hyderabad solar curtailment scheduling avoids afternoon overheating aborts (`146` -> `0`) and monsoon energy brownouts (`14` -> `0`).
+
+**Appropriate Claim Framing:** The contribution lies strictly in **integrated, reproducible computational multiphysics co-design and fault-tested closed-loop simulation** across optical, thermal, electrical, and solar subsystems—explicitly pending future physical prototyping and laboratory calibration.

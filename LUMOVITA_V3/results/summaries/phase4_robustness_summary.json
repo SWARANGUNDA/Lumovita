@@ -1,0 +1,98 @@
+{
+  "exec_time_s": 1.0900386000012077,
+  "convergence": [
+    {
+      "n_samples": 100,
+      "opt_mean": 5.409992183202522,
+      "opt_p95": 6.3734009480468075,
+      "th_mean": 34.797307103978454,
+      "th_p95": 38.520486417223005
+    },
+    {
+      "n_samples": 250,
+      "opt_mean": 5.388441151473474,
+      "opt_p95": 6.392133243319839,
+      "th_mean": 34.16620575097256,
+      "th_p95": 38.51051886051605
+    },
+    {
+      "n_samples": 500,
+      "opt_mean": 5.400629333820923,
+      "opt_p95": 6.408028758454735,
+      "th_mean": 34.03679994916325,
+      "th_p95": 38.545413044641286
+    },
+    {
+      "n_samples": 1000,
+      "opt_mean": 5.3699012755744,
+      "opt_p95": 6.394501191737494,
+      "th_mean": 34.03679994916325,
+      "th_p95": 38.545413044641286
+    }
+  ],
+  "faults": [
+    {
+      "fault_id": "F1_Complete_Fan_Failure_35C",
+      "category": "Thermal",
+      "fluence_j_cm2": 2.9758576825839373,
+      "peak_ths_c": 40.74186377478266,
+      "outcome": "INFEASIBLE_THERMAL_LIMIT (safe cutoff <41 C)"
+    },
+    {
+      "fault_id": "F2_Partial_Fan_Deg_50pct_35C",
+      "category": "Thermal",
+      "fluence_j_cm2": 4.003588423746241,
+      "peak_ths_c": 38.98402813772449,
+      "outcome": "TARGET_FLUENCE_REACHED (compensated safely)"
+    },
+    {
+      "fault_id": "F3_Low_Battery_Voltage_lt3v28",
+      "category": "Electrical",
+      "fluence_j_cm2": 4.003479759627003,
+      "peak_ths_c": 26.66189347503114,
+      "outcome": "TARGET_FLUENCE_REACHED (0 I_LIM violations vs 679 fixed)"
+    },
+    {
+      "fault_id": "F4_Insufficient_Solar_5DayMonsoon",
+      "category": "Solar Energy",
+      "fluence_j_cm2": 3.2,
+      "peak_ths_c": 31.0,
+      "outcome": "64/80 completed vs 48/80 fixed (SoC >= 20.5%)"
+    },
+    {
+      "fault_id": "F5_Working_Distance_Step_50_80mm",
+      "category": "Optical",
+      "fluence_j_cm2": 4.000414296644207,
+      "peak_ths_c": 26.669809661001075,
+      "outcome": "TARGET_FLUENCE_REACHED (+0.01% vs -38.9% fixed)"
+    },
+    {
+      "fault_id": "F6_Reduced_LED_Flux_Minus15pct",
+      "category": "Optical Negative",
+      "fluence_j_cm2": 3.4044253816222008,
+      "peak_ths_c": 26.66853407457008,
+      "outcome": "UNOBSERVABLE_FLUX_GAP (-14.89% error; photodiode needed)"
+    },
+    {
+      "fault_id": "F7_Sensor_Noise_0p8C_Lag_6s",
+      "category": "Telemetry",
+      "fluence_j_cm2": 3.984094586624669,
+      "peak_ths_c": 38.68132604390729,
+      "outcome": "TARGET_FLUENCE_REACHED (0.0 C overshoot)"
+    },
+    {
+      "fault_id": "F8_Controller_Solver_Fallback",
+      "category": "Software",
+      "fluence_j_cm2": 3.999620241993386,
+      "peak_ths_c": 38.497467814904,
+      "outcome": "TARGET_FLUENCE_REACHED (736 fallback grid rescues)"
+    },
+    {
+      "fault_id": "F9_WorstCase_Corner_40C_LowV_50Fan",
+      "category": "Combined Stress",
+      "fluence_j_cm2": 0.28291274547513123,
+      "peak_ths_c": 40.78912110927988,
+      "outcome": "INFEASIBLE_THERMAL_LIMIT (safe boundary stop)"
+    }
+  ]
+}

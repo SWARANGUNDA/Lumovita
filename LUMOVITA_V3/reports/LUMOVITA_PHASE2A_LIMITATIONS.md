@@ -1,0 +1,27 @@
+# LUMOVITA V3.0 — Phase 2A Limitations and Scope Boundaries
+
+**Classification Notice:** All Phase 2A modules represent deterministic numerical simulations and Monte Carlo uncertainty propagation derived from centralized datasheet specs (`config/parameters.json`) and engineering assumptions. Zero new physical prototypes, optical sphere measurements, biological assays, or clinical trials have been conducted.
+
+---
+
+## 1. Optical Model Limitations
+1. **Unvalidated Tissue Coupling & Subsurface Dosimetry:** All irradiance ($E$) and incident fluence ($H$) calculations quantify *incident optical exposure in air* on a planar `40 x 40 mm` target surface. No layered biological optical transport (reflection, scattering, melanin absorption, or Monte Carlo photon migration such as MCML) is implemented yet. Target fluence values (`4.0` to `10.0 J/cm^2`) are engineering reference targets only, never clinical treatment prescriptions.
+2. **Idealized Lambertian Angular Symmetry:** Individual emitters are modeled using an axially symmetric $m$-order Lambertian radiant intensity pattern ($\text{FWHM} = 120^\circ \Rightarrow m = 1.0$) with point-aperture emitter coordinates (`dx = dy = 0`). Near-field silicone lens Fresnel losses, package frame shadowing, and finite emitting-die apertures at extreme proximity ($z < 20\text{ mm}$) are omitted.
+3. **Zero-Reflection / Zero-Scatter Enclosure Assumption:** Optical chamber walls, protective quartz/acrylic cover windows (~4–8% Fresnel reflection loss per air-glass interface), and patient skin specular backscatter back into the LED dome are not modeled.
+
+## 2. Adaptive Dosimetry Controller Limitations
+1. **Absence of Direct Optical Irradiance Feedback (Photodiode Gap):** As directly quantified by Scenario `S6_flux_bin_minus15pct`, a distance-feedback + thermal-model controller **cannot observe unmodeled radiant-flux manufacturing bin variance or long-term LED optical aging degradation** ($\Phi_e$ dropping $-15\%$ produces a $-14.89\%$ delivered fluence deficit even under adaptive distance timing). Adding a calibrated closed-loop optical monitor photodiode is identified as the primary hardware recommendation for future prototyping.
+2. **Idealized Rangefinder / Thermal Observability:** Nominal comparisons (`S1–S10`) assume accurate working-distance tracking clipped within `[20, 150] mm` without multi-target field-of-view outliers or optical ambient IR interference on Time-of-Flight (ToF) ranging sensors (e.g., VL53L0X interference during `850 nm` operation if unsynchronized).
+3. **Thermal Model Uncalibrated Against Physical Heatsink:** The controller's `T_j` thermal flux droop compensation and `T_hs <= 41.0 C` soft-throttling rely on Phase 1 assumed 3-node lumped thermal resistances (`R_hs_air_active = 1.8 K/W`, `R_tim = 0.4 K/W`, `C_hs = 54 J/K`). Real hardware enclosures must experimentally measure thermal time constants before claiming compliance with IEC 60601-1 or ISO 13732-1 skin contact temperature limits.
+4. **Hardware Boost Driver Current Ceiling:** Under TPS61165 boost topology with fixed $R_{\text{sense}} = 0.57\,\Omega$, LED drive current can only be dimmed downward (`CTRL` PWM/EasyScale down to `20%` of `350.88 mA`) and cannot be boosted above `350.88 mA` at long working distances (`z > 50 mm`). Consequently, targets requiring $H \ge 15\text{ J/cm}^2$ at `z = 150 mm` trigger `INFEASIBLE_TIMEOUT` at `60 min`.
+
+## 3. Array Optimization Limitations
+1. **Channel-Wise vs Combined Mode 1 Trade-Off:** Because `660 nm` Red emits `~2.55x` the radiant flux per emitter of `850 nm` NIR (`44.54 mW` vs `17.45 mW` at `29.24 mA`), placing Red emitters along the perimeter and NIR emitters inside (`optimized` / `symmetric_wavelength`) lowers combined Mode 1 `CV%` (`7.07%` vs `7.95%` checkerboard), **but slightly increases NIR-only channel non-uniformity (`9.73%` vs `7.95%`)** while slightly lowering mean total Mode 1 irradiance (`5.63` vs `5.87 mW/cm^2`). Selecting a dual-wavelength arrangement depends on whether combined or wavelength-matched homogeneity is prioritized.
+2. **Continuous SciPy L-BFGS-B Optimal Working Distance Constraint:** The multi-objective Pareto optimum (`p = 9.81 mm, z = 20.0 mm` at $w = 0.50$) achieves low spatial `CV` (`2.34%`) alongside low battery energy (`0.346 Wh`), **only if** mechanical enclosure standoffs hold precisely $20.0\text{ mm}$ over a `40 x 40 mm` planar wound without patient contact or airflow blockage.
+
+## 4. Monte Carlo Uncertainty Analysis Limitations
+1. **Assumed Input Distributions (Category E):** All 7 perturbed parameter standard deviations (`phi_e_rel_std = 8%`, `vf_rel_std = 3%`, `viewing_angle_std = 3 deg`, `xy_placement_std = 0.25 mm`, `distance_z_std = 3.0 mm`, `alpha_droop_std = 0.0008 / C`, `i_reg_rel_std = 1.5%`) are **engineering estimates** stored in `config/parameters.json`, not empirical production distributions measured across purchased lots.
+2. **Independent Sampling Without Vendor Lot Correlation:** LED flux bin, viewing angle, and $V_f$ are sampled independently rather than from joint wafer/binning correlation matrices, which may under- or over-predict tail percentiles depending on real LED binning selection.
+
+---
+*Status: Computational model verification complete (20/20 automated checks passed). Experimental optical goniometry, thermopile verification, and bench electrical tests remain strictly future Phase 3 / hardware laboratory work.*

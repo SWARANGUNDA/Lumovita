@@ -1,0 +1,10 @@
+fault_id,category,fluence_j_cm2,peak_ths_c,outcome
+F1_Complete_Fan_Failure_35C,Thermal,2.9758576825839373,40.74186377478266,INFEASIBLE_THERMAL_LIMIT (safe cutoff <41 C)
+F2_Partial_Fan_Deg_50pct_35C,Thermal,4.003588423746241,38.98402813772449,TARGET_FLUENCE_REACHED (compensated safely)
+F3_Low_Battery_Voltage_lt3v28,Electrical,4.003479759627003,26.66189347503114,TARGET_FLUENCE_REACHED (0 I_LIM violations vs 679 fixed)
+F4_Insufficient_Solar_5DayMonsoon,Solar Energy,3.2,31.0,64/80 completed vs 48/80 fixed (SoC >= 20.5%)
+F5_Working_Distance_Step_50_80mm,Optical,4.000414296644207,26.669809661001075,TARGET_FLUENCE_REACHED (+0.01% vs -38.9% fixed)
+F6_Reduced_LED_Flux_Minus15pct,Optical Negative,3.4044253816222008,26.66853407457008,UNOBSERVABLE_FLUX_GAP (-14.89% error; photodiode needed)
+F7_Sensor_Noise_0p8C_Lag_6s,Telemetry,3.984094586624669,38.68132604390729,TARGET_FLUENCE_REACHED (0.0 C overshoot)
+F8_Controller_Solver_Fallback,Software,3.999620241993386,38.497467814904,TARGET_FLUENCE_REACHED (736 fallback grid rescues)
+F9_WorstCase_Corner_40C_LowV_50Fan,Combined Stress,0.28291274547513123,40.78912110927988,INFEASIBLE_THERMAL_LIMIT (safe boundary stop)

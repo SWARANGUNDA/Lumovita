@@ -1,0 +1,34 @@
+metric,value,unit,notes
+Battery Nominal Capacity,5.0,Ah,1S2P Samsung INR18650-25R
+Battery Nominal Energy,18.0,Wh,3.60 V * 5.00 Ah
+Battery Usable Energy (80% DoD),14.4,Wh,3.00 V - 4.20 V window
+PCM Overcurrent Trip (2x FS8205A),5.357142857142857,A,DW01A 150 mV / 28 mOhm
+TPS61165 Regulated Bulk Current,350.87719298245617,mA,0.200 V / 0.57 Ohm (+/-3%)
+Design A Mode 1 Boost Rail,6.6,V,12 x 3S (6 Red + 6 NIR)
+Design A Mode 1 Red/NIR Ballast,44.60621087727688,ohm,NIR=95.94 ohm
+Design A Mode 1 LED Electrical Power,1.5948195575013786,W,Exact KVL: Red + NIR
+Design A Mode 1 Ballast Power,0.7209699161828318,W,6 Red + 6 NIR resistors
+Design A Mode 1 Driver Efficiency (3.6V),87.97148347939347,%,Physics loss model
+Design A Mode 1 Driver Input Power (3.6V),2.712202656943478,W,Includes 0.20V sense
+Aux 5V Fan Battery Draw (TPS61023),0.6521739130434782,W,0.60 W / 0.92 eff
+Design A Mode 1 Total System Power,3.364376569986956,W,Driver + 5V fan boost
+Design A Mode 1 Peak Switch Current @3.0V,1.1598356328257275,A,<1.20A typ (>0.96A min below 3.28V)
+Design A Mode 2 Blue System Power,3.2002417117513575,W,18 x 2S @ 6.20 V rail
+Design A Mode 2 Blue Peak Current @3.0V,1.0692716772426085,A,<1.20A typ (>0.96A min below 3.18V)
+Design A Mode 1 Red+NIR Irradiance (Checkerboard),5.871033079024037,mW/cm2,40x40mm @ z=50mm
+Design A Mode 1 Red-Only Irradiance,4.217918227652406,mW/cm2,660nm GH CSSPM1.24
+Design A Mode 1 NIR-Only Irradiance,1.65311485137163,mW/cm2,850nm SFH 4710
+Design A Mode 2 Blue Irradiance,9.172990370817585,mW/cm2,451nm GD CSSPM1.14
+Design A Mode 1 Incident 4 J/cm2 Time,11.355184985220507,min,Incident surface dose only
+Design A Mode 1 Session Energy (4 J/cm2),0.6367186385357259,Wh,System draw * exposure time
+Design A Mode 1 Battery Runtime (80% DoD),4.280139187884022,hours,22.6 sessions/charge
+Design A Mode 2 Blue Incident 4 J/cm2 Time,7.267713577761523,min,Incident surface dose only
+Design A Mode 2 Blue Battery Runtime,4.499660118522574,hours,37.1 sessions/charge
+Thermal T_hs Active Steady-State @ 25C,26.673894679461828,degC,3-node model
+Thermal T_hs Fan-Fail Steady-State @ 25C,31.82409496278567,degC,Passive natural convection
+Thermal T_hs Active Steady-State @ 40C,41.673894679461824,degC,Hot field ambient
+Thermal T_hs Fan-Fail Steady-State @ 40C,46.824094962785665,degC,Exceeds 41C limit!
+Solar Harvest Clear Peak Day (2024-05-03),28.826826027975002,Wh/day,EAR=4.53
+Solar Harvest Median Day (2024-09-12),20.397167896725,Wh/day,EAR=3.20
+Solar Harvest P10 Overcast Day,13.925626640099999,Wh/day,EAR=2.19
+Solar Harvest Full-Year 2024 Mean,19.81399943128863,Wh/day,"EAR=3.11, Supplied=100.0%"

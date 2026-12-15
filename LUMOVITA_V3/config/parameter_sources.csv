@@ -1,0 +1,123 @@
+parameter_name,value,unit,source,evidence_class,uncertainty_low,uncertainty_high,operating_conditions
+battery.cells_in_series,1,count,Architecture specification,Design Spec,1,1,Permanent parallel bank
+battery.cells_in_parallel,2,count,Architecture specification,Design Spec,2,2,Self-balancing parallel bus
+battery.v_nom_v,3.6,V,Samsung SDI INR18650-25R Datasheet,B,3.55,3.65,0.2C standard discharge
+battery.v_max_v,4.2,V,Samsung SDI INR18650-25R Datasheet,B,4.15,4.25,CC-CV upper charge voltage
+battery.v_cutoff_system_v,3.0,V,TI TPS61165 min Vin operating limit,B,2.95,3.05,System under-voltage cutoff (above 2.5V cell cutoff)
+battery.v_cutoff_cell_v,2.5,V,Samsung SDI INR18650-25R & DW01A Datasheet,B,2.4,2.6,Cell/PCM hard overdischarge cutoff
+battery.cell_capacity_ah,2.5,Ah,Samsung SDI INR18650-25R Datasheet,B,2.4,2.55,0.2C discharge to 2.5V at 25 C
+battery.depth_of_discharge_usable,0.8,fraction,Design assumption (3.00V-4.20V window),E,0.75,0.85,Conservative cycle-life & 3.0V UVLO window
+battery.cell_dc_internal_resistance_ohm,0.02215,ohm,Samsung INR18650-25R Datasheet/Test (<= 30 mOhm max),B,0.018,0.03,Fresh cell 25 C DC-IR
+battery.coulombic_efficiency,0.99,fraction,Li-ion NMC chemistry literature benchmark,E,0.97,0.995,Low-C (<0.5C) cycle at 20-35 C
+battery.charge_energy_efficiency,0.96,fraction,Li-ion CC/CV round-trip voltage hysteresis,E,0.93,0.98,0.2C-0.4C charge acceptance
+battery.daily_self_discharge_fraction,0.001,1/day,Li-ion storage benchmark (~3%/month),E,0.0005,0.002,25-35 C ambient
+protection_pcm.ovp_v,4.25,V,DW01A Datasheet,B,4.2,4.3,Overcharge detection voltage
+protection_pcm.uvp_v,2.5,V,DW01A Datasheet,B,2.4,2.6,Overdischarge detection voltage
+protection_pcm.v_oi1_ocp_v,0.15,V,DW01A Datasheet,B,0.12,0.18,Overcurrent detection threshold across MOSFET chain
+protection_pcm.fs8205a_single_fet_rdson_ohm,0.028,ohm,FS8205A Datasheet (25-30 mOhm per FET @ Vgs=4.5V),B,0.022,0.04,Single internal FET; dual series path is 2x per IC
+protection_pcm.fs8205a_parallel_packages,2,count,Design correction for ~5 A OCP capability,Design Spec,1,2,1 IC gives ~2.7 A OCP; 2 parallel ICs give ~5.4 A OCP
+solar_harvester.panel_p_mp_stc_w,5.0,W,5W Polycrystalline PV panel nameplate,B,4.75,5.25,"STC: 1000 W/m^2, T_cell=25 C"
+solar_harvester.panel_v_mp_v,9.0,V,PV panel nameplate,B,8.5,9.5,STC maximum power point
+solar_harvester.panel_i_mp_a,0.556,A,Calculated P_mp/V_mp (label 0.55 A),C,0.52,0.58,STC
+solar_harvester.panel_v_oc_v,10.8,V,PV panel nameplate,B,10.2,11.4,STC open-circuit
+solar_harvester.panel_noct_c,45.0,degC,Standard crystalline silicon NOCT assumption,E,43.0,48.0,"800 W/m^2, T_amb=20 C, wind=1 m/s"
+solar_harvester.panel_gamma_per_c,0.004,1/degC,Standard polycrystalline Si temperature coefficient,E,0.0035,0.0048,T_cell > 25 C
+solar_harvester.cn3791_v_reg_v,4.2,V,Consonance CN3791 Datasheet (4.20V +/- 1%),B,4.158,4.242,1S Li-ion CV regulation
+solar_harvester.cn3791_v_mppt_ref_v,1.205,V,Consonance CN3791 Datasheet,B,1.18,1.23,MPPT pin regulation threshold
+solar_harvester.cn3791_r3_ohm,64900.0,ohm,E96 1% divider calculation for V_MPP = 9.03 V,C,64251.0,65549.0,1% metal-film resistor
+solar_harvester.cn3791_r4_ohm,10000.0,ohm,E96 1% divider calculation,C,9900.0,10100.0,1% metal-film resistor
+solar_harvester.cn3791_r_cs_ohm,0.12,ohm,CN3791 Datasheet I_chg = 120mV / R_cs (1.00 A),C,0.1188,0.1212,1% current sense resistor
+solar_harvester.cn3791_efficiency,0.9,fraction,Typical synchronous/buck PWM MPPT stage assumption,E,0.85,0.93,9.0V -> 3.6-4.2V @ 0.1-0.55 A
+solar_harvester.cn3791_termination_fraction,0.16,fraction,Consonance CN3791 Datasheet (16% of I_chg),B,0.14,0.18,End-of-charge taper threshold (160 mA at 1.0 A)
+drivers.tps61165.v_in_min_v,3.0,V,TI TPS61165 Datasheet (SLVS790),B,3.0,3.0,Minimum operating input voltage
+drivers.tps61165.v_ref_v,0.2,V,TI TPS61165 Datasheet (200 mV +/- 2%),B,0.196,0.204,FB sense voltage at 25 C
+drivers.tps61165.r_sense_ohm,0.57,ohm,Design spec 1% metal-film resistor,B,0.5643,0.5757,I_out = V_ref / R_sense = 350.88 mA
+drivers.tps61165.f_sw_hz,1200000.0,Hz,TI TPS61165 Datasheet,B,1080000.0,1320000.0,Fixed switching frequency
+drivers.tps61165.i_lim_typ_a,1.2,A,"TI TPS61165 Datasheet (Min 0.96, Typ 1.20, Max 1.44 A)",B,0.96,1.44,Internal N-FET valley/peak current limit
+drivers.tps61165.i_lim_min_a,0.96,A,TI TPS61165 Datasheet minimum spec,B,0.96,0.96,Guaranteed minimum switch current limit
+drivers.tps61165.v_ovp_typ_v,38.0,V,TI TPS61165 Datasheet,B,36.0,40.0,Open LED over-voltage protection
+drivers.tps61165.rds_on_3v6_ohm,0.3,ohm,"TI TPS61165 Datasheet (Typ 0.3, Max 0.6 @ 3.6V)",B,0.25,0.6,Vin = 3.6 V
+drivers.tps61165.rds_on_3v0_ohm,0.7,ohm,TI TPS61165 Datasheet (Typ 0.7 @ 3.0V),B,0.55,0.9,Vin = 3.0 V
+drivers.tps61165.i_q_switching_a,0.0023,A,TI TPS61165 Datasheet (Typ 2.3 mA),B,0.0018,0.003,PWM switching into Vin
+drivers.tps61165.inductor_l_h,1e-05,H,TI TPS61165 recommended shielded ferrite,B,8e-06,1.2e-05,"+/- 20% tolerance, Isat >= 1.8 A"
+drivers.tps61165.inductor_dcr_ohm,0.045,ohm,Typical 10 uH 1.8 A shielded inductor spec,B,0.035,0.065,25 C
+drivers.tps61165.diode_ss34_vf_v,0.42,V,SS34 3A 40V Schottky Diode typical Vf at 0.35-1.0 A,B,0.35,0.5,Forward conduction during boost off-time
+drivers.tps61165.t_sw_overlap_s,1.5e-08,s,Estimated MOSFET rise+fall switching overlap time,E,1e-08,2.5e-08,1.2 MHz hard-switched boost transition
+drivers.aux_fan_tps61023.v_out_v,5.0,V,Design correction for 5V fan compatibility,B,4.9,5.1,Fixed/resistor-set 5.0 V output
+drivers.aux_fan_tps61023.efficiency,0.92,fraction,"TI TPS61023 Datasheet (up to 94% peak; ~92% at 3.6V->5V, 120mA)",B,0.89,0.94,3.0-4.2 V -> 5.0 V @ 120 mA
+drivers.aux_fan_tps61023.i_q_a,2e-05,A,TI TPS61023 Datasheet (20 uA Vout + 0.9 uA Vin),B,1.5e-05,3e-05,Active PFM/PWM
+drivers.mode1_boost_v_out_v,6.6,V,Design A KVL optimization (Red 3S ~5.64V + ~0.96V ballast headroom),C,6.4,6.8,12 parallel x 3S (6 Red + 6 NIR) at 350.9 mA total
+drivers.mode2_blue_boost_v_out_v,6.2,V,Design A Mode 2 correction (Blue 18 x 2S @ 2.62V = 5.24V + 0.96V headroom),C,6.0,6.4,18 parallel x 2S Blue (36 LEDs) keeping I_peak < 0.96 A @ 3.0V
+leds.red_660.wavelength_peak_nm,660.0,nm,ams OSRAM GH CSSPM1.24 Datasheet,B,654.0,666.0,"If = 350 mA, Tj = 25 C"
+leds.red_660.fwhm_nm,20.0,nm,Typical AlGaInP 660 nm spectral bandwidth,E,18.0,24.0,Tj = 25 C
+leds.red_660.viewing_angle_deg,120.0,deg,ams OSRAM GH CSSPM1.24 Datasheet,B,115.0,125.0,Lambertian m = 1.0
+leds.red_660.i_ref_a,0.35,A,GH CSSPM1.24 Datasheet test current,B,0.35,0.35,Pulsed Tj = 25 C
+leds.red_660.v_f_ref_v,2.07,V,"GH CSSPM1.24 Datasheet (Min 1.80, Typ 2.07, Max 2.60 V)",B,1.8,2.6,"If = 350 mA, Tj = 25 C"
+leds.red_660.phi_e_ref_w,0.475,W,"GH CSSPM1.24 Datasheet (Typ 475 mW, range 400-560 mW)",B,0.4,0.56,"If = 350 mA, Tj = 25 C (WPE ~65.6%)"
+leds.red_660.r_s_ohm,0.55,ohm,Dynamic series resistance estimate for 350mA-1A 3535 AlGaInP die,E,0.35,0.8,Used for Vf(If) logarithmic scaling to 29.2 mA
+leds.red_660.dvf_dt_v_per_c,-0.002,V/degC,Standard AlGaInP LED Vf thermal coefficient,E,-0.0025,-0.0015,25-85 C
+leds.red_660.wpe_low_current_factor,0.8,fraction,Low-current (~29 mA vs 350 mA) SRH efficiency factor assumption,E,0.65,0.95,Ensures WPE(29mA) = 0.80 * 65.6% = 52.5% < 100%
+leds.red_660.thermal_droop_per_c,0.0045,1/degC,Standard AlGaInP thermal flux roll-off above 25 C,E,0.0035,0.006,Tj > 25 C
+leds.red_660.r_th_js_el_k_per_w,2.4,K/W,GH CSSPM1.24 Datasheet (electrical RthJS at eta_e=55%),B,2.0,3.0,Real RthJS = 2.4 / (1 - 0.55) = 5.33 K/W
+leds.red_660.r_th_js_real_k_per_w,5.33,K/W,Derived from OSRAM RthJS_el / (1 - 0.55),C,4.4,6.7,Per single Red LED junction-to-solder
+leds.nir_850.wavelength_peak_nm,850.0,nm,ams OSRAM SFH 4710 Datasheet (850 nm centroid),B,840.0,860.0,"If = 500 mA, Tj = 25 C"
+leds.nir_850.fwhm_nm,35.0,nm,Typical AlGaAs 850 nm spectral bandwidth,E,30.0,42.0,Tj = 25 C
+leds.nir_850.viewing_angle_deg,120.0,deg,ams OSRAM SFH 4710 Datasheet,B,115.0,125.0,Lambertian m = 1.0
+leds.nir_850.i_ref_a,0.5,A,SFH 4710 Datasheet test current,B,0.5,0.5,Tj = 25 C
+leds.nir_850.v_f_ref_v,1.6,V,"SFH 4710 Datasheet (Typ 1.6 V, Max 2.3 V)",B,1.45,2.3,"If = 500 mA, Tj = 25 C"
+leds.nir_850.phi_e_ref_w,0.27,W,SFH 4710 Datasheet (Typ 270 mW @ 500 mA),B,0.22,0.31,"If = 500 mA, Tj = 25 C (WPE ~33.8%)"
+leds.nir_850.r_s_ohm,0.4,ohm,Dynamic series resistance estimate for 850nm die,E,0.25,0.65,Used for Vf(If) scaling
+leds.nir_850.dvf_dt_v_per_c,-0.0018,V/degC,Standard GaAs/AlGaAs Vf thermal coefficient,E,-0.0022,-0.0012,25-85 C
+leds.nir_850.wpe_low_current_factor,0.85,fraction,Low-current (~29 mA vs 500 mA) WPE factor assumption,E,0.7,0.95,Yields WPE(29mA) = 0.85 * 33.75% = 28.7% < 100%
+leds.nir_850.thermal_droop_per_c,0.004,1/degC,Standard AlGaAs thermal flux roll-off above 25 C,E,0.003,0.0055,Tj > 25 C
+leds.nir_850.r_th_js_real_k_per_w,22.0,K/W,SFH 4710 Datasheet (< 25 K/W),B,18.0,25.0,Per single NIR LED junction-to-solder
+leds.blue_450.wavelength_peak_nm,451.0,nm,ams OSRAM GD CSSPM1.14 Datasheet,B,445.0,457.0,"If = 350 mA, Tj = 25 C"
+leds.blue_450.fwhm_nm,22.0,nm,Typical InGaN 450 nm spectral bandwidth,E,18.0,26.0,Tj = 25 C
+leds.blue_450.viewing_angle_deg,120.0,deg,ams OSRAM GD CSSPM1.14 Datasheet,B,115.0,125.0,Lambertian m = 1.0
+leds.blue_450.i_ref_a,0.35,A,GD CSSPM1.14 Datasheet test current,B,0.35,0.35,Tj = 25 C
+leds.blue_450.v_f_ref_v,2.85,V,"GD CSSPM1.14 Datasheet (Min 2.75, Typ 2.85, Max 3.25 V)",B,2.75,3.25,"If = 350 mA, Tj = 25 C"
+leds.blue_450.phi_e_ref_w,0.739,W,"GD CSSPM1.14 Datasheet (Typ 739 mW, range 660-825 mW)",B,0.66,0.825,"If = 350 mA, Tj = 25 C (WPE ~74.1%)"
+leds.blue_450.r_s_ohm,0.65,ohm,Dynamic series resistance estimate for InGaN die,E,0.45,0.9,Used for Vf(If) scaling to 19.5 mA
+leds.blue_450.dvf_dt_v_per_c,-0.002,V/degC,Standard InGaN Vf thermal coefficient,E,-0.0025,-0.0015,25-85 C
+leds.blue_450.wpe_low_current_factor,0.82,fraction,Low-current (~19.5 mA vs 350 mA) WPE factor assumption,E,0.7,0.95,Yields WPE(19.5mA) = 0.82 * 74.1% = 60.8% < 100%
+leds.blue_450.thermal_droop_per_c,0.002,1/degC,Standard InGaN thermal roll-off above 25 C,E,0.0015,0.003,Tj > 25 C
+leds.blue_450.r_th_js_el_k_per_w,2.6,K/W,GD CSSPM1.14 Datasheet (electrical RthJS at eta_e=68%),B,2.2,3.2,Real RthJS = 2.6 / (1 - 0.68) = 8.125 K/W
+leds.blue_450.r_th_js_real_k_per_w,8.125,K/W,Derived from RthJS_el / (1 - 0.68),C,6.9,10.0,Per single Blue LED junction-to-solder
+optical_geometry.grid_rows,6,count,Array geometry specification,Design Spec,6,6,36-LED square matrix
+optical_geometry.grid_cols,6,count,Array geometry specification,Design Spec,6,6,36-LED square matrix
+optical_geometry.pitch_mm,8.0,mm,Array geometry specification (-20 to +20 mm),Design Spec,7.8,8.2,MCPCB center-to-center spacing
+optical_geometry.working_distance_mm,50.0,mm,Reference optical working distance,Design Spec,45.0,55.0,Non-contact optical head to target plane
+optical_geometry.target_mask_size_mm,40.0,mm,Standardized 40 x 40 mm central wound target area,Design Spec,40.0,40.0,"|x| <= 20 mm, |y| <= 20 mm"
+optical_geometry.grid_resolution_n,121,points,0.5 mm spacing across 60 x 60 mm evaluation plane,Numerical,81,241,Verified via grid convergence test
+optical_geometry.reference_fluence_low_j_cm2,4.0,J/cm^2,Literature Arndt-Schulz biphasic window lower bound (Huang et al. 2009),Literature,3.0,5.0,Incident surface fluence target (not absorbed tissue dose)
+optical_geometry.reference_fluence_high_j_cm2,10.0,J/cm^2,Literature Arndt-Schulz biphasic window upper bound (Huang et al. 2009),Literature,8.0,12.0,Incident surface fluence target (not absorbed tissue dose)
+thermal_network.fan_voltage_v,5.0,V,4010 5V Fan datasheet,B,4.75,5.25,Powered via TPS61023 5.0 V auxiliary boost regulator
+thermal_network.fan_current_a,0.12,A,4010 5V Fan rating (0.60 W),B,0.1,0.14,Nominal 5.0 V free-air flow 2.5 CFM
+thermal_network.r_tim_k_per_w,0.4,K/W,MCPCB dielectric + TIM thermal resistance estimate,E,0.25,0.65,36-LED shared solder-to-heatsink interface
+thermal_network.r_hs_air_active_k_per_w,1.8,K/W,Assumed forced-air heatsink-to-air thermal resistance,E,1.4,2.5,With 4010 fan running at 5.0 V
+thermal_network.r_hs_air_passive_k_per_w,7.5,K/W,Assumed natural-convection heatsink-to-air thermal resistance,E,6.0,10.0,Fan OFF / fan stall fault scenario
+thermal_network.r_air_amb_active_k_per_w,1.5,K/W,Ventilated enclosure internal-air-to-ambient resistance estimate,E,1.0,2.2,Forced exchange via 4010 fan
+thermal_network.r_air_amb_passive_k_per_w,6.0,K/W,Unventilated/stalled enclosure air-to-ambient resistance estimate,E,4.5,8.5,Fan stall fault (driver & ballast heat trapped inside enclosure)
+thermal_network.c_th_hs_j_per_k,54.0,J/K,60g Aluminum MCPCB/heatsink (0.060 kg * 900 J/kg-K),C/E,40.0,70.0,Heatsink thermal capacitance
+thermal_network.c_th_j_j_per_k,1.5,J/K,Lumped 36-LED package thermal capacitance estimate,E,0.8,3.0,Die + ceramic package sub-node
+thermal_network.c_th_air_j_per_k,12.0,J/K,Enclosure internal air + PCB thermal capacitance estimate,E,6.0,20.0,Enclosure internal air node
+thermal_network.t_amb_nominal_c,25.0,degC,Standard laboratory reference temperature,Design Spec,20.0,30.0,Indoor clinical baseline
+thermal_network.t_amb_field_hot_c,40.0,degC,Hyderabad NASA POWER 2024 T2M max (43.9 C) & IEC 60601-1 ambient bound,A/B,35.0,44.0,High-temperature off-grid field stress scenario
+thermal_network.surface_temp_research_limit_c,41.0,degC,IEC 60601-1 Clause 11.1 / ISO 13732-1 reference benchmark,Literature,41.0,43.0,Research design target (>10 min continuous skin touch threshold; not certified compliance)
+phase2a.working_distance_min_mm,20.0,mm,Phase 2A optical controller minimum bound,Design Spec,20.0,20.0,Lower working-distance clamp
+phase2a.working_distance_max_mm,150.0,mm,Phase 2A optical controller maximum bound,Design Spec,150.0,150.0,Upper working-distance clamp
+phase2a.pitch_min_mm,4.5,mm,SMD 3535 package physical clearance floor,Design Spec,4.5,4.5,3.0x3.0 mm package + solder fillets
+phase2a.pitch_max_mm,16.0,mm,MCPCB array maximum optimization pitch bound,Design Spec,16.0,16.0,Enclosure size ceiling
+phase2a.target_fluence_research_j_cm2,4.0,J/cm^2,Huang et al. (2009) incident benchmark (NOT clinical prescription),Literature,4.0,10.0,Incident exposure in air
+phase2a.max_exposure_duration_s,3600.0,s,Phase 2A simulation timeout horizon,Design Spec,1800.0,3600.0,60 min feasibility ceiling
+phase2a.control_dt_s,1.0,s,Discrete control & RK4 integration interval,Numerical,0.5,2.0,Verified against analytical solutions
+phase2a.ctrl_min_dim_fraction,0.2,fraction,TI TPS61165 CTRL PWM practical dimming floor,Design Spec,0.1,0.3,Min 70.2 mA total string current
+phase2b.t_hs_limit_c,41.0,degC,Research heatsink constraint (NOT skin-contact certification),Design Spec,39.0,43.0,Separated from outer skin touch temp
+phase2b.t_j_limit_c,85.0,degC,Conservative LED junction derating ceiling (<125 C max),B/E,75.0,95.0,AlGaInP/AlGaAs/InGaN longevity bound
+phase2b.t_air_limit_c,50.0,degC,Enclosure internal air protection bound (<60 C cell ceiling),B/E,45.0,55.0,Protects INR18650-25R + TPS61165
+phase2b.fan_speed_active_min_frac,0.25,fraction,Assumed 4010 5V brushless fan minimum startup PWM duty,E,0.15,0.4,u_fan in {0} U [0.25 1.0]
+phase2b.fan_power_exponent,2.2,dimensionless,Hypothetical PWM fan power law P_fan = P_max * u^2.2,E,1.8,2.8,Category E unverified scaling
+phase2b.cooling_convection_exponent,0.7,dimensionless,Hypothetical forced-convection conductance interpolation g(u),E,0.5,0.9,Exact passive/active endpoints at u=0 and u=1
+phase2b.prediction_horizon_s,20.0,s,Receding-horizon thermal prediction lookahead H_p,Numerical,5.0,60.0,Evaluated across [5..60] s sweep
+phase2b.sensor_noise_temp_std_c,0.4,degC,Assumed thermistor telemetry noise sigma,E,0.1,1.0,Plant separation telemetry disturbance
+phase2b.sensor_latency_s,3.0,s,Assumed FIFO sensor + filter delay steps,E,0.0,8.0,Causal controller observation lag

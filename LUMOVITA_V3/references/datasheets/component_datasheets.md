@@ -1,0 +1,25 @@
+# LUMOVITA V3.0 — Commercial Component Datasheet Summaries
+
+All parameters below were verified directly against manufacturer documentation and stored in `config/parameters.json`.
+
+---
+
+## 1. Light-Emitting Diodes (120° Lambertian SMD Emitters)
+
+| Channel | Manufacturer & Part No. | Package | $\lambda_{\text{peak}}$ / Centroid | Viewing Angle ($2\varphi$) | Rated Test Spec ($T_J=25^\circ\text{C}$) | Thermal Resistance | Max Ratings |
+|---|---|---|---|---|---|---|---|
+| **Red (PBM)** | ams OSRAM OSLON SSL 120 **GH CSSPM1.24** | $3.0 \times 3.0\text{ mm}$ ceramic SMD | $660\text{ nm}$ (centroid $657\text{ nm}$) | **$120^\circ$** ($m=1.0$) | $I_F = 350\text{ mA}$: $V_F = 2.07\text{ V}$ typ ($1.80\text{–}2.60\text{ V}$), $\Phi_e = 475\text{ mW}$ typ ($400\text{–}560\text{ mW}$, WPE $\approx 65.6\%$) | $R_{\text{thJS el}} = 2.4\text{ K/W}$ ($\eta_e = 55\%$) $\implies R_{\text{thJS real}} = 5.33\text{ K/W}$ | $I_{F,\max} = 1000\text{ mA}$, $T_{J,\max} = 135^\circ\text{C}$ |
+| **NIR (PBM)** | ams OSRAM OSLON Compact **SFH 4710** | Compact SMD | $850\text{ nm}$ centroid | **$120^\circ$** ($m=1.0$) | $I_F = 500\text{ mA}$: $V_F = 1.60\text{ V}$ typ (max $2.30\text{ V}$), $\Phi_e = 270\text{ mW}$ typ (WPE $\approx 33.8\%$) | $R_{\text{thJS real}} < 25\text{ K/W}$ (modeled $22\text{ K/W}$) | $I_{F,\max} = 500\text{ mA}$ rated test |
+| **Deep Blue** | ams OSRAM OSLON SSL 120 **GD CSSPM1.14** | $3.0 \times 3.0\text{ mm}$ ceramic SMD | $451\text{ nm}$ ($439\text{–}457\text{ nm}$ dom.) | **$120^\circ$** ($m=1.0$) | $I_F = 350\text{ mA}$: $V_F = 2.85\text{ V}$ typ ($2.75\text{–}3.25\text{ V}$), $\Phi_e = 739\text{ mW}$ typ ($660\text{–}825\text{ mW}$, WPE $\approx 74.1\%$) | $R_{\text{thJS el}} = 2.6\text{ K/W}$ ($\eta_e = 68\%$) $\implies R_{\text{thJS real}} = 8.125\text{ K/W}$ | $I_{F,\max} = 1000\text{ mA}$, $T_{J,\max} = 135^\circ\text{C}$ |
+
+---
+
+## 2. Power Management & Protection ICs
+
+| Subsystem | Part Number | Key Datasheet Specifications | Design Implication in LUMOVITA V3.0 |
+|---|---|---|---|
+| **LED CC Boost Driver** | **Texas Instruments TPS61165** | $V_{\text{IN}} = 3.0\text{–}18\text{ V}$; $V_{\text{FB}} = 0.200\text{ V} \pm 2\%$; $f_{\text{sw}} = 1.2\text{ MHz}$; $I_{\text{LIM}} = 1.20\text{ A}$ typ ($0.96\text{ A}$ min, $1.44\text{ A}$ max); $V_{\text{OVP}} = 38\text{ V}$ typ; $R_{\text{DS(on)}} = 0.30\ \Omega$ typ ($0.60\ \Omega$ max) @ $3.6\text{ V}$, $0.70\ \Omega$ typ @ $3.0\text{ V}$; $I_Q = 2.3\text{ mA}$ switching. | With $R_{\text{sense}} = 0.57\ \Omega$ ($1\%$), $I_{\text{out}} = 350.88\text{ mA} \pm 3\%$. Design A keeps $I_{\text{peak}} < 1.20\text{ A}$ typ across $3.0\text{–}4.2\text{ V}$. Design B ($18\text{S}$) violates both $I_{\text{LIM}}$ ($4.2\text{ A}$) and $V_{\text{OVP}}$ ($38\text{ V}$). |
+| **5 V Aux Fan Boost** | **Texas Instruments TPS61023** | $V_{\text{IN}} = 0.5\text{–}5.5\text{ V}$ ($1.8\text{ V}$ startup); $V_{\text{OUT}} = 5.0\text{ V}$; valley limit $3.7\text{ A}$; $R_{\text{DS(on)}} = 47/68\text{ m}\Omega$; peak $\eta = 94\%$ ($\sim 92\%$ at $3.6\text{ V}\to 5\text{ V}, 120\text{ mA}$); $I_Q = 20\ \mu\text{A}$ ($V_{\text{OUT}}$). | Resolves the V2.0 fan voltage mismatch by supplying regulated $5.0\text{ V}$ to the 4010 fan across $3.0\text{–}4.2\text{ V}$ battery discharge. |
+| **Solar MPPT Charger** | **Consonance CN3791** | $V_{\text{CC}} = 4.5\text{–}28\text{ V}$; $f_{\text{sw}} = 300\text{ kHz}$ buck; $V_{\text{reg}} = 4.20\text{ V} \pm 1\%$; $V_{\text{MPPT}} = 1.205\text{ V} \times (1 + R_3/R_4)$; $I_{\text{chg}} = 120\text{ mV}/R_{\text{CS}}$; termination at $16\%$ of $I_{\text{chg}}$; recharge at $95.5\%$ ($4.01\text{ V}$). | With $R_4 = 10.0\text{ k}\Omega$, $R_3 = 64.9\text{ k}\Omega$ ($1\%$) sets $V_{\text{MPP}} = 9.03\text{ V}$; $R_{\text{CS}} = 0.12\ \Omega$ sets $1.00\text{ A}$. **No internal power-path controller**: therapy load and solar charger must not operate simultaneously without an external power-path selector. |
+| **Li-ion Storage Cells** | **Samsung INR18650-25R** (2× in 1S2P) | $V_{\text{nom}} = 3.60\text{ V}$; $C_{\text{nom}} = 2500\text{ mAh}$ ($0.2\text{ C}$ to $2.50\text{ V}$); max charge $4.20\text{ V}$; continuous discharge $20\text{ A}$; AC-IR $\le 18\text{ m}\Omega$, DC-IR $\le 30\text{ m}\Omega$ (typ $22.15\text{ m}\Omega$). | 1S2P pack yields **$3.60\text{ V}$, $5.00\text{ Ah}$, $18.00\text{ Wh}$** nominal ($14.40\text{ Wh}$ usable at 80% DoD above $3.00\text{ V}$). |
+| **Battery PCM** | **DW01A + 2× Parallel FS8205A** | DW01A: $\text{OVP} = 4.25\text{ V}$, $\text{UVP} = 2.50\text{ V}$, $V_{\text{OI1}} = 150\text{ mV} \pm 30\text{ mV}$. Single FS8205A: 2 series FETs @ $25\text{–}30\text{ m}\Omega$ each ($50\text{–}60\text{ m}\Omega$ total $\implies \sim 2.5\text{–}3.0\text{ A}$ OCP). Two parallel FS8205A $\implies \sim 28\text{ m}\Omega$ total ($\sim 5.4\text{ A}$ typ OCP). | Specifying dual parallel FS8205A achieves the $\sim 5\text{ A}$ OCP design fence for Design A ($\sim 1\text{ A}$ draw); Design B ($7.2\text{ A}$) trips PCM immediately. |

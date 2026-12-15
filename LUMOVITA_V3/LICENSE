@@ -1,0 +1,22 @@
+LUMOVITA V3.0 — SOFTWARE AND DOCUMENTATION LICENSE NOTICE
+===========================================================
+
+Status: LICENSE PENDING PROJECT OWNER APPROVAL
+
+Copyright (c) 2025-2026 Gunda Swaran
+Department of Computer Science, Keshav Memorial Institute of Technology (KMIT),
+Hyderabad, Telangana, India. Contact: swarangunda023@gmail.com
+
+In accordance with project governance rules ("Select a source-code licence only
+after the project owner approves it"), no permissive or copyleft open-source
+license (e.g., MIT, Apache-2.0, BSD-3-Clause, or GPL-3.0) has been activated
+unilaterally on this repository.
+
+Until the project owner (Gunda Swaran) explicitly selects and commits a final
+SPDX license prior to public release, all rights to the source code, datasets,
+and manuscript materials are reserved by the author for private academic review
+and peer-review evaluation only.
+
+Third-party external inputs used under their respective public-domain / open
+terms are documented separately in `references/LUMOVITA_VERIFIED_REFERENCES.csv`
+and `data/raw/` (NASA POWER API public meteorological data, 2024).

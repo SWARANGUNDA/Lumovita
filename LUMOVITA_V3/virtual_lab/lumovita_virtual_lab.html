@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LUMOVITA V3.0 — Computational Multiphysics Virtual Research Laboratory</title>
+<style>
+  :root {
+    --bg: #0f172a; --panel: #1e293b; --card: #162032; --border: #334155;
+    --text: #e2e8f0; --muted: #94a3b8; --accent: #38bdf8; --ok: #22c55e;
+    --warn: #f59e0b; --danger: #ef4444; --red660: #ef4444; --nir850: #a855f7; --blue451: #3b82f6;
+  }
+  * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.45; }
+  header {
+    background: linear-gradient(90deg, #0b1324, #172554);
+    border-bottom: 1px solid var(--border); padding: 14px 24px;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+  }
+  header h1 { margin: 0; font-size: 1.15rem; color: #f8fafc; }
+  .badge-sim {
+    background: rgba(245, 158, 11, 0.16); color: #fbbf24; border: 1px solid #f59e0b;
+    padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 600;
+  }
+  .container { max-width: 1480px; margin: 0 auto; padding: 16px 20px; display: grid; gap: 16px; }
+  .grid-top { display: grid; grid-template-columns: 360px 1fr; gap: 16px; }
+  @media (max-width: 1050px) { .grid-top { grid-template-columns: 1fr; } }
+  .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+  .panel h2 { margin: 0 0 12px 0; font-size: 0.98rem; color: var(--accent); border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+  .ctrl-group { margin-bottom: 11px; }
+  .ctrl-group label { display: flex; justify-content: space-between; font-size: 0.82rem; color: var(--muted); margin-bottom: 3px; }
+  .ctrl-group label span { color: var(--text); font-weight: 600; }
+  input[type=range], select { width: 100%; accent-color: var(--accent); background: #0f172a; color: var(--text); border: 1px solid var(--border); border-radius: 5px; padding: 4px 6px; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px; }
+  .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px; }
+  .kpi .lbl { font-size: 0.74rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
+  .kpi .val { font-size: 1.18rem; font-weight: 700; margin-top: 2px; color: #f8fafc; }
+  .kpi .sub { font-size: 0.72rem; color: var(--muted); }
+  .status-banner { padding: 9px 12px; border-radius: 8px; font-size: 0.85rem; font-weight: 600; margin-bottom: 12px; border: 1px solid; }
+  .st-ok { background: rgba(34, 197, 94, 0.14); border-color: var(--ok); color: #86efac; }
+  .st-warn { background: rgba(245, 158, 11, 0.15); border-color: var(--warn); color: #fde68a; }
+  .st-fail { background: rgba(239, 68, 68, 0.18); border-color: var(--danger); color: #fca5a5; }
+  .vis-row { display: grid; grid-template-columns: 1.35fr 1fr; gap: 14px; }
+  @media (max-width: 1100px) { .vis-row { grid-template-columns: 1fr; } }
+  canvas { background: #0b1220; border: 1px solid var(--border); border-radius: 8px; width: 100%; display: block; }
+  .dash-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  @media (max-width: 1050px) { .dash-grid { grid-template-columns: 1fr; } }
+  table { width: 100%; border-collapse: collapse; font-size: 0.80rem; }
+  th, td { border-bottom: 1px solid var(--border); padding: 6px 8px; text-align: left; }
+  th { color: var(--accent); font-weight: 600; background: #121c2e; }
+  button.btn {
+    background: var(--accent); color: #0f172a; font-weight: 700; border: none; padding: 8px 14px;
+    border-radius: 6px; cursor: pointer; font-size: 0.83rem;
+  }
+  button.btn:hover { filter: brightness(1.1); }
+  .note-footer { font-size: 0.76rem; color: var(--muted); text-align: center; padding: 8px; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>LUMOVITA V3.0 — Computational Multiphysics Virtual Research Laboratory</h1>
+    <div style="font-size:0.78rem; color:#94a3b8;">Adaptive Optical Dosimetry • Predictive Thermal Control • NASA POWER 2024 Solar Autonomy</div>
+  </div>
+  <div style="display:flex; gap:10px; align-items:center;">
+    <span class="badge-sim">SIMULATED MODEL OUTPUTS ONLY — NOT A VALIDATED MEDICAL DEVICE</span>
+    <button class="btn" onclick="exportSimulationCSV()">Export Live Simulation CSV</button>
+  </div>
+</header>
+
+<div class="container">
+  <div class="grid-top">
+    <!-- Left Controls -->
+    <div class="panel">
+      <h2>Simulation Controls (Parameters.json Driven)</h2>
+      <div class="ctrl-group">
+        <label>Wavelength Operating Mode</label>
+        <select id="ctrl_mode" onchange="updateAll()">
+          <option value="mode1">Mode 1: Dual 660 nm Red (18) + 850 nm NIR (18)</option>
+          <option value="mode2_blue">Mode 2: Narrow-Band 451 nm Blue (36)</option>
+        </select>
+      </div>
+      <div class="ctrl-group">
+        <label>Array Geometry Preset</label>
+        <select id="ctrl_geom" onchange="updateAll()">
+          <option value="8.0">Nominal Checkerboard (pitch 8.0 mm)</option>
+          <option value="9.814">Wavelength-Fair Balanced (pitch 9.814 mm)</option>
+        </select>
+      </div>
+      <div class="ctrl-group">
+        <label>Working Distance z (mm) <span id="lbl_z">50 mm</span></label>
+        <input type="range" id="ctrl_z" min="20" max="150" step="1" value="50" oninput="updateAll()">
+      </div>
+      <div class="ctrl-group">
+        <label>TPS61165 Current Command (mA) <span id="lbl_i">350.9 mA</span></label>
+        <input type="range" id="ctrl_i" min="70" max="351" step="1" value="351" oninput="updateAll()">
+      </div>
+      <div class="ctrl-group">
+        <label>Ambient Temperature T_amb (°C) <span id="lbl_tamb">25.0 °C</span></label>
+        <input type="range" id="ctrl_tamb" min="15" max="45" step="0.5" value="25" oninput="updateAll()">
+      </div>
+      <div class="ctrl-group">
+        <label>Battery State of Charge SoC (%) <span id="lbl_soc">85 %</span></label>
+        <input type="range" id="ctrl_soc" min="10" max="100" step="1" value="85" oninput="updateAll()">
+      </div>
+      <div class="ctrl-group">
+        <label>Solar Plane Irradiance G (W/m²) <span id="lbl_g">750 W/m²</span></label>
+        <input type="range" id="ctrl_g" min="0" max="1000" step="25" value="750" oninput="updateAll()">
+      </div>
+      <div class="ctrl-group">
+        <label>Cooling Fan Operating Condition</label>
+        <select id="ctrl_fan" onchange="updateAll()">
+          <option value="auto">Adaptive Predictive PWM Control</option>
+          <option value="full">Constant 100% Active Cooling</option>
+          <option value="passive">Passive Cooling Only (Fan OFF)</option>
+          <option value="degraded">Degraded Fan (50% Effectiveness)</option>
+          <option value="fail">Complete Fan Failure / Stall (0%)</option>
+        </select>
+      </div>
+      <div class="ctrl-group">
+        <label>Research Fluence Target (J/cm²) <span id="lbl_h">4.0 J/cm²</span></label>
+        <input type="range" id="ctrl_h" min="1.0" max="12.0" step="0.5" value="4.0" oninput="updateAll()">
+      </div>
+      <div style="font-size:0.74rem; color:#94a3b8; margin-top:8px;">
+        Note: Target fluence represents incident surface exposure in air for research benchmarking — never a clinical prescription.
+      </div>
+    </div>
+
+    <!-- Right Live Virtual Hardware + KPIs + Spatial Map -->
+    <div class="panel">
+      <h2>Live Virtual Device & Multiphysics Response</h2>
+      <div id="status_banner" class="status-banner st-ok">FEASIBLE — Operating within TPS61165, Battery Reserve &amp; Research Thermal Constraints</div>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="lbl">Mean Irradiance</div><div class="val" id="k_irrad">—</div><div class="sub" id="k_irrad_sub">—</div></div>
+        <div class="kpi"><div class="lbl">Spatial Uniformity</div><div class="val" id="k_cv">—</div><div class="sub" id="k_minmax">—</div></div>
+        <div class="kpi"><div class="lbl">Exposure Duration</div><div class="val" id="k_time">—</div><div class="sub" id="k_fluence_sub">—</div></div>
+        <div class="kpi"><div class="lbl">LED Junction T_j</div><div class="val" id="k_tj">—</div><div class="sub">Limit 85.0 °C</div></div>
+        <div class="kpi"><div class="lbl">MCPCB / Heatsink T_hs</div><div class="val" id="k_ths">—</div><div class="sub">Research Cap 41.0 °C</div></div>
+        <div class="kpi"><div class="lbl">Battery Draw / I_pk</div><div class="val" id="k_pwr">—</div><div class="sub" id="k_ipk">—</div></div>
+        <div class="kpi"><div class="lbl">Session Battery Energy</div><div class="val" id="k_esess">—</div><div class="sub" id="k_vbat">—</div></div>
+        <div class="kpi"><div class="lbl">Solar Harvest Power</div><div class="val" id="k_psol">—</div><div class="sub" id="k_fanpwm">—</div></div>
+      </div>
+
+      <div class="vis-row">
+        <div>
+          <div style="font-size:0.82rem; color:#94a3b8; margin-bottom:4px;">Interactive Hardware Schematic &amp; Live Bus Telemetry</div>
+          <svg id="hw_svg" viewBox="0 0 680 310" style="width:100%; background:#0b1220; border:1px solid #334155; border-radius:8px;">
+            <!-- Bus wiring -->
+            <path d="M 135 55 L 200 55" stroke="#38bdf8" stroke-width="2.5" fill="none"/>
+            <path d="M 330 55 L 390 55" stroke="#22c55e" stroke-width="2.5" fill="none"/>
+            <path d="M 465 95 L 465 135" stroke="#f59e0b" stroke-width="2.5" fill="none"/>
+            <path d="M 390 175 L 330 175" stroke="#ef4444" stroke-width="2.5" fill="none"/>
+            <path d="M 200 175 L 145 175" stroke="#ef4444" stroke-width="2.5" fill="none"/>
+            <path d="M 465 215 L 465 245 L 330 245" stroke="#38bdf8" stroke-width="2" fill="none"/>
+            <path d="M 135 245 L 200 245" stroke="#a855f7" stroke-width="2" stroke-dasharray="4 3" fill="none"/>
+
+            <!-- Solar Panel -->
+            <rect x="15" y="20" width="120" height="72" rx="7" fill="#172554" stroke="#38bdf8" stroke-width="1.5"/>
+            <text x="75" y="42" fill="#e2e8f0" font-size="11" font-weight="bold" text-anchor="middle">5W PV Panel</text>
+            <text id="svg_pv" x="75" y="60" fill="#38bdf8" font-size="10" text-anchor="middle">0.00 W @ 9V</text>
+            <text x="75" y="77" fill="#94a3b8" font-size="9" text-anchor="middle">NOCT Temp Derated</text>
+
+            <!-- CN3791 -->
+            <rect x="200" y="20" width="130" height="72" rx="7" fill="#1e293b" stroke="#22c55e" stroke-width="1.5"/>
+            <text x="265" y="42" fill="#e2e8f0" font-size="11" font-weight="bold" text-anchor="middle">CN3791 MPPT</text>
+            <text x="265" y="59" fill="#86efac" font-size="9.5" text-anchor="middle">4.20 V CC/CV (90%)</text>
+            <text x="265" y="75" fill="#94a3b8" font-size="9" text-anchor="middle">I_chg &lt;= 1.0 A</text>
+
+            <!-- 1S2P Battery -->
+            <rect x="390" y="20" width="150" height="75" rx="7" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="465" y="40" fill="#e2e8f0" font-size="11" font-weight="bold" text-anchor="middle">1S2P INR18650-25R</text>
+            <text id="svg_bat" x="465" y="58" fill="#fde68a" font-size="10" text-anchor="middle">SoC 85% | 3.98 V</text>
+            <text x="465" y="76" fill="#94a3b8" font-size="9" text-anchor="middle">18.0 Wh Nom | 2xFS8205A PCM</text>
+
+            <!-- TPS61165 Driver -->
+            <rect x="390" y="135" width="150" height="80" rx="7" fill="#1e293b" stroke="#ef4444" stroke-width="1.5"/>
+            <text x="465" y="156" fill="#e2e8f0" font-size="11" font-weight="bold" text-anchor="middle">TPS61165 CC Boost</text>
+            <text id="svg_drv" x="465" y="175" fill="#fca5a5" font-size="10" text-anchor="middle">350.9 mA | I_pk 0.72 A</text>
+            <text x="465" y="193" fill="#94a3b8" font-size="9" text-anchor="middle">I_LIM &gt;= 0.96 A | 1.2 MHz</text>
+
+            <!-- 6x6 LED Array -->
+            <rect x="195" y="128" width="140" height="92" rx="7" fill="#162032" stroke="#f8fafc" stroke-width="1.4"/>
+            <text x="265" y="144" fill="#e2e8f0" font-size="10.5" font-weight="bold" text-anchor="middle">36-LED MCPCB Matrix</text>
+            <g id="svg_leds"></g>
+
+            <!-- Target Plane -->
+            <rect x="15" y="135" width="130" height="80" rx="7" fill="#1e1b4b" stroke="#a855f7" stroke-width="1.5"/>
+            <text x="80" y="158" fill="#e2e8f0" font-size="11" font-weight="bold" text-anchor="middle">Target Plane (Air)</text>
+            <text id="svg_tgt" x="80" y="177" fill="#d8b4fe" font-size="10" text-anchor="middle">z = 50 mm | 40x40mm</text>
+            <text id="svg_irr" x="80" y="195" fill="#94a3b8" font-size="9.5" text-anchor="middle">5.87 mW/cm²</text>
+
+            <!-- Control System -->
+            <rect x="15" y="232" width="125" height="62" rx="7" fill="#1e293b" stroke="#a855f7" stroke-width="1.5"/>
+            <text x="77" y="253" fill="#e2e8f0" font-size="10.5" font-weight="bold" text-anchor="middle">MPC + Dosimetry</text>
+            <text id="svg_mpc" x="77" y="272" fill="#d8b4fe" font-size="9.2" text-anchor="middle">H_p = 20 s | Trapz H(t)</text>
+
+            <!-- Fan + TPS61023 -->
+            <rect x="200" y="232" width="140" height="62" rx="7" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+            <text x="270" y="252" fill="#e2e8f0" font-size="10.5" font-weight="bold" text-anchor="middle">TPS61023 + 4010 Fan</text>
+            <text id="svg_fan" x="270" y="271" fill="#38bdf8" font-size="9.5" text-anchor="middle">PWM 0% | 0.00 W</text>
+          </svg>
+        </div>
+
+        <div>
+          <div style="font-size:0.82rem; color:#94a3b8; margin-bottom:4px;">Live 2D Optical Irradiance Heatmap (60×60 mm, 40×40 mm Dashed Target)</div>
+          <canvas id="cv_heatmap" width="320" height="290"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Live Thermal Transient + Research Dashboard -->
+  <div class="dash-grid">
+    <div class="panel">
+      <h2>Live Simulated 3-Node Thermal Trajectory (20 min Run at Current Settings)</h2>
+      <canvas id="cv_thermal" width="620" height="240"></canvas>
+    </div>
+
+    <div class="panel">
+      <h2>Architecture Comparison Under Stress (35°C Ambient + 30 mm Step) — CSV Data</h2>
+      <div style="overflow-x:auto;">
+        <table id="tbl_arch"><thead><tr><th>Architecture</th><th>Max Ch CV%</th><th>Peak T_hs</th><th>Fluence Err</th><th>Energy (Wh)</th><th>Outcome</th></tr></thead><tbody></tbody></table>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>NASA POWER 2024 Monthly Solar SoC &amp; Curtailment (12 Sessions/Day) — CSV Data</h2>
+      <canvas id="cv_solar" width="620" height="240"></canvas>
+    </div>
+
+    <div class="panel">
+      <h2>Joint Wavelength-Fair Pareto Trade-Off &amp; MC Uncertainty (N=1000) — CSV Data</h2>
+      <div class="vis-row" style="grid-template-columns:1fr 1fr;">
+        <canvas id="cv_pareto" width="300" height="230"></canvas>
+        <canvas id="cv_mc" width="300" height="230"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Consolidated Final Uncertainty Benchmarks (Assumed Spreads — Derived Directly From CSV)</h2>
+    <div style="overflow-x:auto;">
+      <table id="tbl_mc"><thead><tr><th>Domain</th><th>Metric</th><th>Unit</th><th>Mean ± Std</th><th>5th–95th Percentile Interval</th></tr></thead><tbody></tbody></table>
+    </div>
+  </div>
+
+  <div class="note-footer">
+    LUMOVITA V3.0 Virtual Laboratory | Source: Centralized parameters.json &amp; Verified Simulation CSVs | Research Benchmarking Only — No Physical or Clinical Validation Claimed
+  </div>
+</div>
+
+<script>
+const V3_DATA = {"params": {"metadata": {"project": "LUMOVITA V3.0", "phase": "Phase 1 \u2014 Scientific Correction and Reproducible Computational Foundation", "version": "3.0.0-phase1", "random_seed": 20261215, "location": {"name": "Hyderabad, Telangana, India (KMIT)", "latitude_deg": 17.385, "longitude_deg": 78.4867, "dataset": "NASA POWER Hourly & Daily 2024 (MERRA2/SYN1DEG)"}}, "battery": {"cell_model": "Samsung INR18650-25R", "configuration": "1S2P", "cells_in_series": {"value": 1, "unit": "count", "source": "Architecture specification", "evidence_class": "Design Spec", "uncertainty": [1, 1], "conditions": "Permanent parallel bank"}, "cells_in_parallel": {"value": 2, "unit": "count", "source": "Architecture specification", "evidence_class": "Design Spec", "uncertainty": [2, 2], "conditions": "Self-balancing parallel bus"}, "v_nom_v": {"value": 3.6, "unit": "V", "source": "Samsung SDI INR18650-25R Datasheet", "evidence_class": "B", "uncertainty": [3.55, 3.65], "conditions": "0.2C standard discharge"}, "v_max_v": {"value": 4.2, "unit": "V", "source": "Samsung SDI INR18650-25R Datasheet", "evidence_class": "B", "uncertainty": [4.15, 4.25], "conditions": "CC-CV upper charge voltage"}, "v_cutoff_system_v": {"value": 3.0, "unit": "V", "source": "TI TPS61165 min Vin operating limit", "evidence_class": "B", "uncertainty": [2.95, 3.05], "conditions": "System under-voltage cutoff (above 2.5V cell cutoff)"}, "v_cutoff_cell_v": {"value": 2.5, "unit": "V", "source": "Samsung SDI INR18650-25R & DW01A Datasheet", "evidence_class": "B", "uncertainty": [2.4, 2.6], "conditions": "Cell/PCM hard overdischarge cutoff"}, "cell_capacity_ah": {"value": 2.5, "unit": "Ah", "source": "Samsung SDI INR18650-25R Datasheet", "evidence_class": "B", "uncertainty": [2.4, 2.55], "conditions": "0.2C discharge to 2.5V at 25 C"}, "depth_of_discharge_usable": {"value": 0.8, "unit": "fraction", "source": "Design assumption (3.00V-4.20V window)", "evidence_class": "E", "uncertainty": [0.75, 0.85], "conditions": "Conservative cycle-life & 3.0V UVLO window"}, "cell_dc_internal_resistance_ohm": {"value": 0.02215, "unit": "ohm", "source": "Samsung INR18650-25R Datasheet/Test (<= 30 mOhm max)", "evidence_class": "B", "uncertainty": [0.018, 0.03], "conditions": "Fresh cell 25 C DC-IR"}, "coulombic_efficiency": {"value": 0.99, "unit": "fraction", "source": "Li-ion NMC chemistry literature benchmark", "evidence_class": "E", "uncertainty": [0.97, 0.995], "conditions": "Low-C (<0.5C) cycle at 20-35 C"}, "charge_energy_efficiency": {"value": 0.96, "unit": "fraction", "source": "Li-ion CC/CV round-trip voltage hysteresis", "evidence_class": "E", "uncertainty": [0.93, 0.98], "conditions": "0.2C-0.4C charge acceptance"}, "daily_self_discharge_fraction": {"value": 0.001, "unit": "1/day", "source": "Li-ion storage benchmark (~3%/month)", "evidence_class": "E", "uncertainty": [0.0005, 0.002], "conditions": "25-35 C ambient"}}, "protection_pcm": {"ic_model": "DW01A + 2x parallel FS8205A", "ovp_v": {"value": 4.25, "unit": "V", "source": "DW01A Datasheet", "evidence_class": "B", "uncertainty": [4.2, 4.3], "conditions": "Overcharge detection voltage"}, "uvp_v": {"value": 2.5, "unit": "V", "source": "DW01A Datasheet", "evidence_class": "B", "uncertainty": [2.4, 2.6], "conditions": "Overdischarge detection voltage"}, "v_oi1_ocp_v": {"value": 0.15, "unit": "V", "source": "DW01A Datasheet", "evidence_class": "B", "uncertainty": [0.12, 0.18], "conditions": "Overcurrent detection threshold across MOSFET chain"}, "fs8205a_single_fet_rdson_ohm": {"value": 0.028, "unit": "ohm", "source": "FS8205A Datasheet (25-30 mOhm per FET @ Vgs=4.5V)", "evidence_class": "B", "uncertainty": [0.022, 0.04], "conditions": "Single internal FET; dual series path is 2x per IC"}, "fs8205a_parallel_packages": {"value": 2, "unit": "count", "source": "Design correction for ~5 A OCP capability", "evidence_class": "Design Spec", "uncertainty": [1, 2], "conditions": "1 IC gives ~2.7 A OCP; 2 parallel ICs give ~5.4 A OCP"}}, "solar_harvester": {"panel_p_mp_stc_w": {"value": 5.0, "unit": "W", "source": "5W Polycrystalline PV panel nameplate", "evidence_class": "B", "uncertainty": [4.75, 5.25], "conditions": "STC: 1000 W/m^2, T_cell=25 C"}, "panel_v_mp_v": {"value": 9.0, "unit": "V", "source": "PV panel nameplate", "evidence_class": "B", "uncertainty": [8.5, 9.5], "conditions": "STC maximum power point"}, "panel_i_mp_a": {"value": 0.556, "unit": "A", "source": "Calculated P_mp/V_mp (label 0.55 A)", "evidence_class": "C", "uncertainty": [0.52, 0.58], "conditions": "STC"}, "panel_v_oc_v": {"value": 10.8, "unit": "V", "source": "PV panel nameplate", "evidence_class": "B", "uncertainty": [10.2, 11.4], "conditions": "STC open-circuit"}, "panel_noct_c": {"value": 45.0, "unit": "degC", "source": "Standard crystalline silicon NOCT assumption", "evidence_class": "E", "uncertainty": [43.0, 48.0], "conditions": "800 W/m^2, T_amb=20 C, wind=1 m/s"}, "panel_gamma_per_c": {"value": 0.004, "unit": "1/degC", "source": "Standard polycrystalline Si temperature coefficient", "evidence_class": "E", "uncertainty": [0.0035, 0.0048], "conditions": "T_cell > 25 C"}, "cn3791_v_reg_v": {"value": 4.2, "unit": "V", "source": "Consonance CN3791 Datasheet (4.20V +/- 1%)", "evidence_class": "B", "uncertainty": [4.158, 4.242], "conditions": "1S Li-ion CV regulation"}, "cn3791_v_mppt_ref_v": {"value": 1.205, "unit": "V", "source": "Consonance CN3791 Datasheet", "evidence_class": "B", "uncertainty": [1.18, 1.23], "conditions": "MPPT pin regulation threshold"}, "cn3791_r3_ohm": {"value": 64900.0, "unit": "ohm", "source": "E96 1% divider calculation for V_MPP = 9.03 V", "evidence_class": "C", "uncertainty": [64251.0, 65549.0], "conditions": "1% metal-film resistor"}, "cn3791_r4_ohm": {"value": 10000.0, "unit": "ohm", "source": "E96 1% divider calculation", "evidence_class": "C", "uncertainty": [9900.0, 10100.0], "conditions": "1% metal-film resistor"}, "cn3791_r_cs_ohm": {"value": 0.12, "unit": "ohm", "source": "CN3791 Datasheet I_chg = 120mV / R_cs (1.00 A)", "evidence_class": "C", "uncertainty": [0.1188, 0.1212], "conditions": "1% current sense resistor"}, "cn3791_efficiency": {"value": 0.9, "unit": "fraction", "source": "Typical synchronous/buck PWM MPPT stage assumption", "evidence_class": "E", "uncertainty": [0.85, 0.93], "conditions": "9.0V -> 3.6-4.2V @ 0.1-0.55 A"}, "cn3791_termination_fraction": {"value": 0.16, "unit": "fraction", "source": "Consonance CN3791 Datasheet (16% of I_chg)", "evidence_class": "B", "uncertainty": [0.14, 0.18], "conditions": "End-of-charge taper threshold (160 mA at 1.0 A)"}}, "drivers": {"tps61165": {"v_in_min_v": {"value": 3.0, "unit": "V", "source": "TI TPS61165 Datasheet (SLVS790)", "evidence_class": "B", "uncertainty": [3.0, 3.0], "conditions": "Minimum operating input voltage"}, "v_ref_v": {"value": 0.2, "unit": "V", "source": "TI TPS61165 Datasheet (200 mV +/- 2%)", "evidence_class": "B", "uncertainty": [0.196, 0.204], "conditions": "FB sense voltage at 25 C"}, "r_sense_ohm": {"value": 0.57, "unit": "ohm", "source": "Design spec 1% metal-film resistor", "evidence_class": "B", "uncertainty": [0.5643, 0.5757], "conditions": "I_out = V_ref / R_sense = 350.88 mA"}, "f_sw_hz": {"value": 1200000.0, "unit": "Hz", "source": "TI TPS61165 Datasheet", "evidence_class": "B", "uncertainty": [1080000.0, 1320000.0], "conditions": "Fixed switching frequency"}, "i_lim_typ_a": {"value": 1.2, "unit": "A", "source": "TI TPS61165 Datasheet (Min 0.96, Typ 1.20, Max 1.44 A)", "evidence_class": "B", "uncertainty": [0.96, 1.44], "conditions": "Internal N-FET valley/peak current limit"}, "i_lim_min_a": {"value": 0.96, "unit": "A", "source": "TI TPS61165 Datasheet minimum spec", "evidence_class": "B", "uncertainty": [0.96, 0.96], "conditions": "Guaranteed minimum switch current limit"}, "v_ovp_typ_v": {"value": 38.0, "unit": "V", "source": "TI TPS61165 Datasheet", "evidence_class": "B", "uncertainty": [36.0, 40.0], "conditions": "Open LED over-voltage protection"}, "rds_on_3v6_ohm": {"value": 0.3, "unit": "ohm", "source": "TI TPS61165 Datasheet (Typ 0.3, Max 0.6 @ 3.6V)", "evidence_class": "B", "uncertainty": [0.25, 0.6], "conditions": "Vin = 3.6 V"}, "rds_on_3v0_ohm": {"value": 0.7, "unit": "ohm", "source": "TI TPS61165 Datasheet (Typ 0.7 @ 3.0V)", "evidence_class": "B", "uncertainty": [0.55, 0.9], "conditions": "Vin = 3.0 V"}, "i_q_switching_a": {"value": 0.0023, "unit": "A", "source": "TI TPS61165 Datasheet (Typ 2.3 mA)", "evidence_class": "B", "uncertainty": [0.0018, 0.003], "conditions": "PWM switching into Vin"}, "inductor_l_h": {"value": 1e-05, "unit": "H", "source": "TI TPS61165 recommended shielded ferrite", "evidence_class": "B", "uncertainty": [8e-06, 1.2e-05], "conditions": "+/- 20% tolerance, Isat >= 1.8 A"}, "inductor_dcr_ohm": {"value": 0.045, "unit": "ohm", "source": "Typical 10 uH 1.8 A shielded inductor spec", "evidence_class": "B", "uncertainty": [0.035, 0.065], "conditions": "25 C"}, "diode_ss34_vf_v": {"value": 0.42, "unit": "V", "source": "SS34 3A 40V Schottky Diode typical Vf at 0.35-1.0 A", "evidence_class": "B", "uncertainty": [0.35, 0.5], "conditions": "Forward conduction during boost off-time"}, "t_sw_overlap_s": {"value": 1.5e-08, "unit": "s", "source": "Estimated MOSFET rise+fall switching overlap time", "evidence_class": "E", "uncertainty": [1e-08, 2.5e-08], "conditions": "1.2 MHz hard-switched boost transition"}}, "aux_fan_tps61023": {"ic_model": "TI TPS61023 (5.0V Aux Rail for 4010 Fan)", "v_out_v": {"value": 5.0, "unit": "V", "source": "Design correction for 5V fan compatibility", "evidence_class": "B", "uncertainty": [4.9, 5.1], "conditions": "Fixed/resistor-set 5.0 V output"}, "efficiency": {"value": 0.92, "unit": "fraction", "source": "TI TPS61023 Datasheet (up to 94% peak; ~92% at 3.6V->5V, 120mA)", "evidence_class": "B", "uncertainty": [0.89, 0.94], "conditions": "3.0-4.2 V -> 5.0 V @ 120 mA"}, "i_q_a": {"value": 2e-05, "unit": "A", "source": "TI TPS61023 Datasheet (20 uA Vout + 0.9 uA Vin)", "evidence_class": "B", "uncertainty": [1.5e-05, 3e-05], "conditions": "Active PFM/PWM"}}, "mode1_boost_v_out_v": {"value": 6.6, "unit": "V", "source": "Design A KVL optimization (Red 3S ~5.64V + ~0.96V ballast headroom)", "evidence_class": "C", "uncertainty": [6.4, 6.8], "conditions": "12 parallel x 3S (6 Red + 6 NIR) at 350.9 mA total"}, "mode2_blue_boost_v_out_v": {"value": 6.2, "unit": "V", "source": "Design A Mode 2 correction (Blue 18 x 2S @ 2.62V = 5.24V + 0.96V headroom)", "evidence_class": "C", "uncertainty": [6.0, 6.4], "conditions": "18 parallel x 2S Blue (36 LEDs) keeping I_peak < 0.96 A @ 3.0V"}}, "leds": {"red_660": {"part_number": "ams OSRAM OSLON SSL 120 GH CSSPM1.24", "wavelength_peak_nm": {"value": 660.0, "unit": "nm", "source": "ams OSRAM GH CSSPM1.24 Datasheet", "evidence_class": "B", "uncertainty": [654.0, 666.0], "conditions": "If = 350 mA, Tj = 25 C"}, "fwhm_nm": {"value": 20.0, "unit": "nm", "source": "Typical AlGaInP 660 nm spectral bandwidth", "evidence_class": "E", "uncertainty": [18.0, 24.0], "conditions": "Tj = 25 C"}, "viewing_angle_deg": {"value": 120.0, "unit": "deg", "source": "ams OSRAM GH CSSPM1.24 Datasheet", "evidence_class": "B", "uncertainty": [115.0, 125.0], "conditions": "Lambertian m = 1.0"}, "i_ref_a": {"value": 0.35, "unit": "A", "source": "GH CSSPM1.24 Datasheet test current", "evidence_class": "B", "uncertainty": [0.35, 0.35], "conditions": "Pulsed Tj = 25 C"}, "v_f_ref_v": {"value": 2.07, "unit": "V", "source": "GH CSSPM1.24 Datasheet (Min 1.80, Typ 2.07, Max 2.60 V)", "evidence_class": "B", "uncertainty": [1.8, 2.6], "conditions": "If = 350 mA, Tj = 25 C"}, "phi_e_ref_w": {"value": 0.475, "unit": "W", "source": "GH CSSPM1.24 Datasheet (Typ 475 mW, range 400-560 mW)", "evidence_class": "B", "uncertainty": [0.4, 0.56], "conditions": "If = 350 mA, Tj = 25 C (WPE ~65.6%)"}, "r_s_ohm": {"value": 0.55, "unit": "ohm", "source": "Dynamic series resistance estimate for 350mA-1A 3535 AlGaInP die", "evidence_class": "E", "uncertainty": [0.35, 0.8], "conditions": "Used for Vf(If) logarithmic scaling to 29.2 mA"}, "dvf_dt_v_per_c": {"value": -0.002, "unit": "V/degC", "source": "Standard AlGaInP LED Vf thermal coefficient", "evidence_class": "E", "uncertainty": [-0.0025, -0.0015], "conditions": "25-85 C"}, "wpe_low_current_factor": {"value": 0.8, "unit": "fraction", "source": "Low-current (~29 mA vs 350 mA) SRH efficiency factor assumption", "evidence_class": "E", "uncertainty": [0.65, 0.95], "conditions": "Ensures WPE(29mA) = 0.80 * 65.6% = 52.5% < 100%"}, "thermal_droop_per_c": {"value": 0.0045, "unit": "1/degC", "source": "Standard AlGaInP thermal flux roll-off above 25 C", "evidence_class": "E", "uncertainty": [0.0035, 0.006], "conditions": "Tj > 25 C"}, "r_th_js_el_k_per_w": {"value": 2.4, "unit": "K/W", "source": "GH CSSPM1.24 Datasheet (electrical RthJS at eta_e=55%)", "evidence_class": "B", "uncertainty": [2.0, 3.0], "conditions": "Real RthJS = 2.4 / (1 - 0.55) = 5.33 K/W"}, "r_th_js_real_k_per_w": {"value": 5.33, "unit": "K/W", "source": "Derived from OSRAM RthJS_el / (1 - 0.55)", "evidence_class": "C", "uncertainty": [4.4, 6.7], "conditions": "Per single Red LED junction-to-solder"}}, "nir_850": {"part_number": "ams OSRAM OSLON Compact SFH 4710", "wavelength_peak_nm": {"value": 850.0, "unit": "nm", "source": "ams OSRAM SFH 4710 Datasheet (850 nm centroid)", "evidence_class": "B", "uncertainty": [840.0, 860.0], "conditions": "If = 500 mA, Tj = 25 C"}, "fwhm_nm": {"value": 35.0, "unit": "nm", "source": "Typical AlGaAs 850 nm spectral bandwidth", "evidence_class": "E", "uncertainty": [30.0, 42.0], "conditions": "Tj = 25 C"}, "viewing_angle_deg": {"value": 120.0, "unit": "deg", "source": "ams OSRAM SFH 4710 Datasheet", "evidence_class": "B", "uncertainty": [115.0, 125.0], "conditions": "Lambertian m = 1.0"}, "i_ref_a": {"value": 0.5, "unit": "A", "source": "SFH 4710 Datasheet test current", "evidence_class": "B", "uncertainty": [0.5, 0.5], "conditions": "Tj = 25 C"}, "v_f_ref_v": {"value": 1.6, "unit": "V", "source": "SFH 4710 Datasheet (Typ 1.6 V, Max 2.3 V)", "evidence_class": "B", "uncertainty": [1.45, 2.3], "conditions": "If = 500 mA, Tj = 25 C"}, "phi_e_ref_w": {"value": 0.27, "unit": "W", "source": "SFH 4710 Datasheet (Typ 270 mW @ 500 mA)", "evidence_class": "B", "uncertainty": [0.22, 0.31], "conditions": "If = 500 mA, Tj = 25 C (WPE ~33.8%)"}, "r_s_ohm": {"value": 0.4, "unit": "ohm", "source": "Dynamic series resistance estimate for 850nm die", "evidence_class": "E", "uncertainty": [0.25, 0.65], "conditions": "Used for Vf(If) scaling"}, "dvf_dt_v_per_c": {"value": -0.0018, "unit": "V/degC", "source": "Standard GaAs/AlGaAs Vf thermal coefficient", "evidence_class": "E", "uncertainty": [-0.0022, -0.0012], "conditions": "25-85 C"}, "wpe_low_current_factor": {"value": 0.85, "unit": "fraction", "source": "Low-current (~29 mA vs 500 mA) WPE factor assumption", "evidence_class": "E", "uncertainty": [0.7, 0.95], "conditions": "Yields WPE(29mA) = 0.85 * 33.75% = 28.7% < 100%"}, "thermal_droop_per_c": {"value": 0.004, "unit": "1/degC", "source": "Standard AlGaAs thermal flux roll-off above 25 C", "evidence_class": "E", "uncertainty": [0.003, 0.0055], "conditions": "Tj > 25 C"}, "r_th_js_real_k_per_w": {"value": 22.0, "unit": "K/W", "source": "SFH 4710 Datasheet (< 25 K/W)", "evidence_class": "B", "uncertainty": [18.0, 25.0], "conditions": "Per single NIR LED junction-to-solder"}}, "blue_450": {"part_number": "ams OSRAM OSLON SSL 120 GD CSSPM1.14", "wavelength_peak_nm": {"value": 451.0, "unit": "nm", "source": "ams OSRAM GD CSSPM1.14 Datasheet", "evidence_class": "B", "uncertainty": [445.0, 457.0], "conditions": "If = 350 mA, Tj = 25 C"}, "fwhm_nm": {"value": 22.0, "unit": "nm", "source": "Typical InGaN 450 nm spectral bandwidth", "evidence_class": "E", "uncertainty": [18.0, 26.0], "conditions": "Tj = 25 C"}, "viewing_angle_deg": {"value": 120.0, "unit": "deg", "source": "ams OSRAM GD CSSPM1.14 Datasheet", "evidence_class": "B", "uncertainty": [115.0, 125.0], "conditions": "Lambertian m = 1.0"}, "i_ref_a": {"value": 0.35, "unit": "A", "source": "GD CSSPM1.14 Datasheet test current", "evidence_class": "B", "uncertainty": [0.35, 0.35], "conditions": "Tj = 25 C"}, "v_f_ref_v": {"value": 2.85, "unit": "V", "source": "GD CSSPM1.14 Datasheet (Min 2.75, Typ 2.85, Max 3.25 V)", "evidence_class": "B", "uncertainty": [2.75, 3.25], "conditions": "If = 350 mA, Tj = 25 C"}, "phi_e_ref_w": {"value": 0.739, "unit": "W", "source": "GD CSSPM1.14 Datasheet (Typ 739 mW, range 660-825 mW)", "evidence_class": "B", "uncertainty": [0.66, 0.825], "conditions": "If = 350 mA, Tj = 25 C (WPE ~74.1%)"}, "r_s_ohm": {"value": 0.65, "unit": "ohm", "source": "Dynamic series resistance estimate for InGaN die", "evidence_class": "E", "uncertainty": [0.45, 0.9], "conditions": "Used for Vf(If) scaling to 19.5 mA"}, "dvf_dt_v_per_c": {"value": -0.002, "unit": "V/degC", "source": "Standard InGaN Vf thermal coefficient", "evidence_class": "E", "uncertainty": [-0.0025, -0.0015], "conditions": "25-85 C"}, "wpe_low_current_factor": {"value": 0.82, "unit": "fraction", "source": "Low-current (~19.5 mA vs 350 mA) WPE factor assumption", "evidence_class": "E", "uncertainty": [0.7, 0.95], "conditions": "Yields WPE(19.5mA) = 0.82 * 74.1% = 60.8% < 100%"}, "thermal_droop_per_c": {"value": 0.002, "unit": "1/degC", "source": "Standard InGaN thermal roll-off above 25 C", "evidence_class": "E", "uncertainty": [0.0015, 0.003], "conditions": "Tj > 25 C"}, "r_th_js_el_k_per_w": {"value": 2.6, "unit": "K/W", "source": "GD CSSPM1.14 Datasheet (electrical RthJS at eta_e=68%)", "evidence_class": "B", "uncertainty": [2.2, 3.2], "conditions": "Real RthJS = 2.6 / (1 - 0.68) = 8.125 K/W"}, "r_th_js_real_k_per_w": {"value": 8.125, "unit": "K/W", "source": "Derived from RthJS_el / (1 - 0.68)", "evidence_class": "C", "uncertainty": [6.9, 10.0], "conditions": "Per single Blue LED junction-to-solder"}}}, "optical_geometry": {"grid_rows": {"value": 6, "unit": "count", "source": "Array geometry specification", "evidence_class": "Design Spec", "uncertainty": [6, 6], "conditions": "36-LED square matrix"}, "grid_cols": {"value": 6, "unit": "count", "source": "Array geometry specification", "evidence_class": "Design Spec", "uncertainty": [6, 6], "conditions": "36-LED square matrix"}, "pitch_mm": {"value": 8.0, "unit": "mm", "source": "Array geometry specification (-20 to +20 mm)", "evidence_class": "Design Spec", "uncertainty": [7.8, 8.2], "conditions": "MCPCB center-to-center spacing"}, "working_distance_mm": {"value": 50.0, "unit": "mm", "source": "Reference optical working distance", "evidence_class": "Design Spec", "uncertainty": [45.0, 55.0], "conditions": "Non-contact optical head to target plane"}, "target_mask_size_mm": {"value": 40.0, "unit": "mm", "source": "Standardized 40 x 40 mm central wound target area", "evidence_class": "Design Spec", "uncertainty": [40.0, 40.0], "conditions": "|x| <= 20 mm, |y| <= 20 mm"}, "grid_resolution_n": {"value": 121, "unit": "points", "source": "0.5 mm spacing across 60 x 60 mm evaluation plane", "evidence_class": "Numerical", "uncertainty": [81, 241], "conditions": "Verified via grid convergence test"}, "reference_fluence_low_j_cm2": {"value": 4.0, "unit": "J/cm^2", "source": "Literature Arndt-Schulz biphasic window lower bound (Huang et al. 2009)", "evidence_class": "Literature", "uncertainty": [3.0, 5.0], "conditions": "Incident surface fluence target (not absorbed tissue dose)"}, "reference_fluence_high_j_cm2": {"value": 10.0, "unit": "J/cm^2", "source": "Literature Arndt-Schulz biphasic window upper bound (Huang et al. 2009)", "evidence_class": "Literature", "uncertainty": [8.0, 12.0], "conditions": "Incident surface fluence target (not absorbed tissue dose)"}}, "thermal_network": {"fan_model": "4010 Brushless DC Axial Fan (5.0V, 120mA)", "fan_voltage_v": {"value": 5.0, "unit": "V", "source": "4010 5V Fan datasheet", "evidence_class": "B", "uncertainty": [4.75, 5.25], "conditions": "Powered via TPS61023 5.0 V auxiliary boost regulator"}, "fan_current_a": {"value": 0.12, "unit": "A", "source": "4010 5V Fan rating (0.60 W)", "evidence_class": "B", "uncertainty": [0.1, 0.14], "conditions": "Nominal 5.0 V free-air flow 2.5 CFM"}, "r_tim_k_per_w": {"value": 0.4, "unit": "K/W", "source": "MCPCB dielectric + TIM thermal resistance estimate", "evidence_class": "E", "uncertainty": [0.25, 0.65], "conditions": "36-LED shared solder-to-heatsink interface"}, "r_hs_air_active_k_per_w": {"value": 1.8, "unit": "K/W", "source": "Assumed forced-air heatsink-to-air thermal resistance", "evidence_class": "E", "uncertainty": [1.4, 2.5], "conditions": "With 4010 fan running at 5.0 V"}, "r_hs_air_passive_k_per_w": {"value": 7.5, "unit": "K/W", "source": "Assumed natural-convection heatsink-to-air thermal resistance", "evidence_class": "E", "uncertainty": [6.0, 10.0], "conditions": "Fan OFF / fan stall fault scenario"}, "r_air_amb_active_k_per_w": {"value": 1.5, "unit": "K/W", "source": "Ventilated enclosure internal-air-to-ambient resistance estimate", "evidence_class": "E", "uncertainty": [1.0, 2.2], "conditions": "Forced exchange via 4010 fan"}, "r_air_amb_passive_k_per_w": {"value": 6.0, "unit": "K/W", "source": "Unventilated/stalled enclosure air-to-ambient resistance estimate", "evidence_class": "E", "uncertainty": [4.5, 8.5], "conditions": "Fan stall fault (driver & ballast heat trapped inside enclosure)"}, "c_th_hs_j_per_k": {"value": 54.0, "unit": "J/K", "source": "60g Aluminum MCPCB/heatsink (0.060 kg * 900 J/kg-K)", "evidence_class": "C/E", "uncertainty": [40.0, 70.0], "conditions": "Heatsink thermal capacitance"}, "c_th_j_j_per_k": {"value": 1.5, "unit": "J/K", "source": "Lumped 36-LED package thermal capacitance estimate", "evidence_class": "E", "uncertainty": [0.8, 3.0], "conditions": "Die + ceramic package sub-node"}, "c_th_air_j_per_k": {"value": 12.0, "unit": "J/K", "source": "Enclosure internal air + PCB thermal capacitance estimate", "evidence_class": "E", "uncertainty": [6.0, 20.0], "conditions": "Enclosure internal air node"}, "t_amb_nominal_c": {"value": 25.0, "unit": "degC", "source": "Standard laboratory reference temperature", "evidence_class": "Design Spec", "uncertainty": [20.0, 30.0], "conditions": "Indoor clinical baseline"}, "t_amb_field_hot_c": {"value": 40.0, "unit": "degC", "source": "Hyderabad NASA POWER 2024 T2M max (43.9 C) & IEC 60601-1 ambient bound", "evidence_class": "A/B", "uncertainty": [35.0, 44.0], "conditions": "High-temperature off-grid field stress scenario"}, "surface_temp_research_limit_c": {"value": 41.0, "unit": "degC", "source": "IEC 60601-1 Clause 11.1 / ISO 13732-1 reference benchmark", "evidence_class": "Literature", "uncertainty": [41.0, 43.0], "conditions": "Research design target (>10 min continuous skin touch threshold; not certified compliance)"}}, "phase2a": {"working_distance_bounds_mm": {"value": [20.0, 150.0], "unit": "mm", "source": "Phase 2A adaptive optical dosimetry operational envelope", "evidence_class": "Design Spec", "uncertainty": [20.0, 150.0], "conditions": "Non-contact finite-array Lambertian model range"}, "pitch_bounds_mm": {"value": [4.5, 16.0], "unit": "mm", "source": "SMD 3535 package physical clearance (>=4.5 mm center-to-center)", "evidence_class": "Design Spec", "uncertainty": [4.5, 16.0], "conditions": "3.0x3.0 mm ceramic package + solder fillet + creepage"}, "target_fluence_research_j_cm2": {"value": 4.0, "unit": "J/cm^2", "source": "Reference incident surface fluence target (Huang et al. 2009 benchmark; NOT clinical prescription)", "evidence_class": "Literature", "uncertainty": [4.0, 10.0], "conditions": "Incident surface radiant exposure in air"}, "max_exposure_duration_s": {"value": 3600.0, "unit": "s", "source": "Phase 2A simulation feasibility timeout (60 min)", "evidence_class": "Design Spec", "uncertainty": [1800.0, 3600.0], "conditions": "Beyond 60 min target classified as infeasible"}, "control_dt_s": {"value": 1.0, "unit": "s", "source": "Discrete controller & ODE step interval", "evidence_class": "Numerical", "uncertainty": [0.5, 2.0], "conditions": "Verified against exact analytical integral"}, "tps61165_conservative_ilim_a": {"value": 0.96, "unit": "A", "source": "TI TPS61165 guaranteed minimum switch limit (Step 0 gate)", "evidence_class": "B", "uncertainty": [0.96, 1.2], "conditions": "Enforces I_peak <= 0.96 A by derating current below 3.28 V (M1) / 3.18 V (M2)"}, "ctrl_min_dim_fraction": {"value": 0.2, "unit": "fraction", "source": "TI TPS61165 CTRL pin / EasyScale practical dimming floor (20% of Rsense max)", "evidence_class": "Design Spec", "uncertainty": [0.1, 0.3], "conditions": "Minimum stable regulated current ~70.2 mA total (~5.8 mA/string)"}, "mc_samples": {"value": 1000, "unit": "count", "source": "Monte Carlo sample size (seed=20261215)", "evidence_class": "Numerical", "uncertainty": [1000, 1000], "conditions": "Assumed datasheet/tolerance distributions (NOT experimental)"}, "mc_uncertainties": {"phi_e_rel_std": {"value": 0.08, "unit": "fraction", "source": "Assumed datasheet flux bin + low-I scaling spread (~+/-15% 2-sigma)", "evidence_class": "E", "uncertainty": [0.05, 0.12], "conditions": "Normal truncated"}, "vf_rel_std": {"value": 0.03, "unit": "fraction", "source": "Assumed datasheet Vf bin spread", "evidence_class": "E", "uncertainty": [0.02, 0.05], "conditions": "Normal truncated"}, "viewing_angle_std_deg": {"value": 3.0, "unit": "deg", "source": "Assumed silicone dome manufacturing tolerance around 120 deg", "evidence_class": "E", "uncertainty": [2.0, 5.0], "conditions": "Normal"}, "xy_placement_std_mm": {"value": 0.25, "unit": "mm", "source": "Assumed SMD pick-and-place / reflow tolerance", "evidence_class": "E", "uncertainty": [0.1, 0.5], "conditions": "Normal"}, "distance_z_std_mm": {"value": 3.0, "unit": "mm", "source": "Assumed handheld / fixture distance positioning error around 50 mm", "evidence_class": "E", "uncertainty": [1.5, 5.0], "conditions": "Normal"}, "alpha_droop_std_per_c": {"value": 0.0008, "unit": "1/degC", "source": "Assumed LED thermal roll-off coefficient spread", "evidence_class": "E", "uncertainty": [0.0005, 0.0012], "conditions": "Normal"}, "i_reg_rel_std": {"value": 0.015, "unit": "fraction", "source": "Assumed TPS61165 Vref (+/-2%) + Rsense (+/-1%) combined sigma", "evidence_class": "E", "uncertainty": [0.01, 0.025], "conditions": "Normal"}}}, "phase2b": {"t_hs_limit_c": {"value": 41.0, "unit": "degC", "source": "Phase 1 research heatsink temperature constraint (NOT enclosure outer-skin certification)", "evidence_class": "Design Spec", "uncertainty": [39.0, 43.0], "conditions": "Research MCPCB/heatsink thermal limit; distinct from patient skin-contact surface"}, "t_j_limit_c": {"value": 85.0, "unit": "degC", "source": "Conservative LED junction derating threshold (well below OSRAM 125 C max)", "evidence_class": "B/E", "uncertainty": [75.0, 95.0], "conditions": "Protects AlGaInP/AlGaAs/InGaN WPE and lumen maintenance"}, "t_air_limit_c": {"value": 50.0, "unit": "degC", "source": "Conservative enclosure air limit protecting Samsung INR18650-25R (<60 C max)", "evidence_class": "B/E", "uncertainty": [45.0, 55.0], "conditions": "Internal battery + TPS61165 driver air cavity"}, "fan_speed_active_min_frac": {"value": 0.25, "unit": "fraction", "source": "Assumed 4010 5V brushless DC fan PWM startup/stall-free minimum duty", "evidence_class": "E", "uncertainty": [0.15, 0.4], "conditions": "u_fan in {0.0} U [0.25, 1.0]"}, "fan_power_exponent": {"value": 2.2, "unit": "dimensionless", "source": "Hypothetical PWM fan power affinity scaling P_fan = P_max * u^2.2", "evidence_class": "E", "uncertainty": [1.8, 2.8], "conditions": "Sub-cubic assumption accounting for brushless switching losses"}, "cooling_convection_exponent": {"value": 0.7, "unit": "dimensionless", "source": "Hypothetical forced-air conductance scaling g(u) = g_pass + (g_act - g_pass)*u^0.7", "evidence_class": "E", "uncertainty": [0.5, 0.9], "conditions": "Matches Phase 1 passive (u=0) and active (u=1) limits exactly"}, "prediction_horizon_s": {"value": 20.0, "unit": "s", "source": "MPC/predictive thermal lookahead horizon H_p", "evidence_class": "Numerical", "uncertainty": [5.0, 60.0], "conditions": "Evaluated across H_p sweep [5, 10, 20, 40, 60] s"}, "sensor_noise_temp_std_c": {"value": 0.4, "unit": "degC", "source": "Assumed thermistor/IC temperature telemetry noise standard deviation", "evidence_class": "E", "uncertainty": [0.1, 1.0], "conditions": "Plant separation disturbance"}, "sensor_latency_s": {"value": 3.0, "unit": "s", "source": "Assumed sensor + digital filter lag on controller telemetry", "evidence_class": "E", "uncertainty": [0.0, 8.0], "conditions": "Integer step delay applied to plant->controller observation"}, "mc_samples": {"value": 500, "unit": "count", "source": "Phase 2B coupled electro-optical-thermal Monte Carlo runs (seed=20261215)", "evidence_class": "Numerical", "uncertainty": [300, 1000], "conditions": "Assumed parameter/plant-mismatch distributions"}, "mc_uncertainties": {"r_th_rel_std": {"value": 0.2, "unit": "fraction", "source": "Assumed thermal resistance spread (+/-40% 2-sigma)", "evidence_class": "E", "uncertainty": [0.1, 0.3], "conditions": "Truncated Normal"}, "c_th_rel_std": {"value": 0.15, "unit": "fraction", "source": "Assumed thermal capacitance spread", "evidence_class": "E", "uncertainty": [0.08, 0.25], "conditions": "Truncated Normal"}, "fan_eff_range": {"value": [0.6, 1.15], "unit": "fraction", "source": "Assumed healthy fan cooling effectiveness scatter", "evidence_class": "E", "uncertainty": [0.5, 1.2], "conditions": "Uniform"}, "t_amb_nominal_mean_c": {"value": 28.0, "unit": "degC", "source": "Representative clinic ambient mean across [20, 45] C window", "evidence_class": "E", "uncertainty": [20.0, 45.0], "conditions": "Std = 4.0 C clipped [18, 45] C"}, "t_amb_std_c": {"value": 4.0, "unit": "degC", "source": "Assumed ambient variation sigma", "evidence_class": "E", "uncertainty": [2.0, 7.0], "conditions": "Truncated Normal"}}}}, "pareto": [{"weight_uniformity": 0.0, "pitch_mm": 4.5, "working_distance_mm": 20.0, "max_channel_cv_pct": 31.880133615753163, "m1_mean_mw_cm2": 20.88265545705706, "m1_energy_4j_wh": 0.1790096186072501}, {"weight_uniformity": 0.25, "pitch_mm": 11.236686965210655, "working_distance_mm": 20.0, "max_channel_cv_pct": 5.103633734080546, "m1_mean_mw_cm2": 10.82885189412197, "m1_energy_4j_wh": 0.345207065848184}, {"weight_uniformity": 0.5, "pitch_mm": 13.248447664341958, "working_distance_mm": 20.0, "max_channel_cv_pct": 3.069508849626341, "m1_mean_mw_cm2": 8.563370505849866, "m1_energy_4j_wh": 0.4365332769755477}, {"weight_uniformity": 0.75, "pitch_mm": 15.14175483712834, "working_distance_mm": 22.185202702106167, "max_channel_cv_pct": 2.335431204800775, "m1_mean_mw_cm2": 6.700687157975497, "m1_energy_4j_wh": 0.5578825127546815}, {"weight_uniformity": 1.0, "pitch_mm": 16.0, "working_distance_mm": 24.52449840111755, "max_channel_cv_pct": 2.08734058451051, "m1_mean_mw_cm2": 5.924391443440933, "m1_energy_4j_wh": 0.6309839963416094}], "arch_stress": [{"architecture": "1_Original_Baseline", "max_channel_cv_pct": 7.95, "max_t_hs_c": 36.69948628957368, "achieved_fluence_j_cm2": 2.3092920929353564, "fluence_error_pct": -42.26769767661609, "total_battery_energy_wh": 0.6297240392447628, "termination_reason": "FIXED_TIMER_EXPIRED"}, {"architecture": "2_Optical_Optimized", "max_channel_cv_pct": 3.069508849626341, "max_t_hs_c": 36.69483095498696, "achieved_fluence_j_cm2": 2.634568807576576, "fluence_error_pct": -34.13577981058561, "total_battery_energy_wh": 0.4325039537018699, "termination_reason": "FIXED_TIMER_EXPIRED"}, {"architecture": "3_Adaptive_Optical", "max_channel_cv_pct": 7.95, "max_t_hs_c": 36.70096435720476, "achieved_fluence_j_cm2": 4.00086005416544, "fluence_error_pct": 0.0215013541360109, "total_battery_energy_wh": 1.2236052276542608, "termination_reason": "TARGET_FLUENCE_REACHED"}, {"architecture": "4_Integrated_Opt_Th_Energy", "max_channel_cv_pct": 3.069508849626341, "max_t_hs_c": 38.56071409569866, "achieved_fluence_j_cm2": 3.99985761217438, "fluence_error_pct": -0.0035596956404981, "total_battery_energy_wh": 0.6022114235557521, "termination_reason": "TARGET_FLUENCE_REACHED"}, {"architecture": "4b_Integrated_Nom_8_50", "max_channel_cv_pct": 7.95, "max_t_hs_c": 38.57304571990511, "achieved_fluence_j_cm2": 3.998782793048392, "fluence_error_pct": -0.0304301737902079, "total_battery_energy_wh": 1.0011356124365625, "termination_reason": "TARGET_FLUENCE_REACHED"}], "solar_monthly_fixed": [{"month": 1, "mean_soc": 89.22692772104102, "curtailed_wh": 298.00172344400704, "supplied_wh": 234.2484, "deficit_wh": 0.0}, {"month": 2, "mean_soc": 90.75558860362786, "curtailed_wh": 410.8587863051553, "supplied_wh": 219.1356, "deficit_wh": 0.0}, {"month": 3, "mean_soc": 91.05473137056612, "curtailed_wh": 465.7540332050932, "supplied_wh": 231.98148, "deficit_wh": 0.0}, {"month": 4, "mean_soc": 91.80079828535422, "curtailed_wh": 519.0500197835831, "supplied_wh": 179.08668, "deficit_wh": 0.0}, {"month": 5, "mean_soc": 92.10540520263967, "curtailed_wh": 543.3663861177007, "supplied_wh": 201.37806, "deficit_wh": 0.0}, {"month": 6, "mean_soc": 91.63573790807948, "curtailed_wh": 374.2216726697298, "supplied_wh": 226.692, "deficit_wh": 0.0}, {"month": 7, "mean_soc": 89.88783017238933, "curtailed_wh": 246.68570117834776, "supplied_wh": 234.2484, "deficit_wh": 0.0}, {"month": 8, "mean_soc": 90.81864465678048, "curtailed_wh": 324.581163192562, "supplied_wh": 234.2484, "deficit_wh": 0.0}, {"month": 9, "mean_soc": 85.978938574451, "curtailed_wh": 309.28852246250034, "supplied_wh": 226.692, "deficit_wh": 0.0}, {"month": 10, "mean_soc": 89.90306468327252, "curtailed_wh": 367.9875961184972, "supplied_wh": 234.2484, "deficit_wh": 0.0}, {"month": 11, "mean_soc": 89.35109461094896, "curtailed_wh": 342.30485870587654, "supplied_wh": 226.692, "deficit_wh": 0.0}, {"month": 12, "mean_soc": 88.83815920544168, "curtailed_wh": 244.35831634449275, "supplied_wh": 234.2484, "deficit_wh": 0.0}], "solar_monthly_adaptive": [{"month": 1, "mean_soc": 91.33767621483344, "curtailed_wh": 337.74401643659166, "supplied_wh": 195.655188, "deficit_wh": 0.0}, {"month": 2, "mean_soc": 92.31168226894206, "curtailed_wh": 444.1669486675335, "supplied_wh": 187.2017588888889, "deficit_wh": 0.0}, {"month": 3, "mean_soc": 91.75992908558632, "curtailed_wh": 496.1419135714933, "supplied_wh": 204.20286253333333, "deficit_wh": 0.0}, {"month": 4, "mean_soc": 87.69964738702647, "curtailed_wh": 501.27224463007343, "supplied_wh": 196.6220947555556, "deficit_wh": 0.0}, {"month": 5, "mean_soc": 90.6871512011348, "curtailed_wh": 539.5004371917101, "supplied_wh": 205.5583426, "deficit_wh": 0.0}, {"month": 6, "mean_soc": 93.0021636681581, "curtailed_wh": 406.1126117123519, "supplied_wh": 193.74974813333336, "deficit_wh": 0.0}, {"month": 7, "mean_soc": 92.50091228111708, "curtailed_wh": 285.1506296164594, "supplied_wh": 197.2952168, "deficit_wh": 0.0}, {"month": 8, "mean_soc": 92.6623101948651, "curtailed_wh": 362.0453645557079, "supplied_wh": 196.9175758, "deficit_wh": 0.0}, {"month": 9, "mean_soc": 90.12496964270424, "curtailed_wh": 349.29636623125566, "supplied_wh": 189.5178216, "deficit_wh": 0.0}, {"month": 10, "mean_soc": 91.94658948159189, "curtailed_wh": 408.04507193565433, "supplied_wh": 195.7450964, "deficit_wh": 0.0}, {"month": 11, "mean_soc": 91.541825388464, "curtailed_wh": 383.6433840838317, "supplied_wh": 186.917311, "deficit_wh": 0.0}, {"month": 12, "mean_soc": 91.2243937147332, "curtailed_wh": 286.49297247174115, "supplied_wh": 193.841611, "deficit_wh": 0.0}], "mc_irradiance_samples": [5.9964, 4.533, 7.4309, 5.4311, 5.6094, 5.9907, 4.436, 5.4603, 4.8699, 4.9549, 6.373, 5.3868, 5.3781, 6.1555, 5.9046, 4.9439, 5.0864, 5.6548, 5.2467, 4.8967, 5.8903, 5.7821, 5.4211, 5.2579, 5.3526, 4.97, 5.3619, 4.9084, 5.3119, 4.8605, 5.2788, 5.1916, 5.4217, 4.4071, 5.6431, 6.0719, 5.0883, 5.787, 5.0184, 5.4529, 5.8528, 4.9957, 5.4549, 5.3151, 5.9473, 5.0628, 5.2358, 4.6928, 4.6208, 4.9933, 4.9998, 5.4019, 6.1361, 4.7748, 5.4948, 5.1595, 5.9403, 5.8172, 5.577, 4.8466, 5.3611, 5.3065, 5.2293, 4.7307, 7.1149, 5.7153, 4.9339, 4.9238, 5.0298, 4.3925, 5.4264, 5.3393, 5.423, 5.9893, 5.5358, 5.6721, 4.6848, 5.543, 5.5344, 4.8034, 4.4127, 6.2652, 5.7917, 5.4035, 6.1323, 6.3807, 6.3944, 5.8139, 6.0132, 4.9765, 6.5783, 5.7952, 5.1682, 5.4613, 5.2843, 5.7049, 5.4724, 4.9544, 4.9913, 4.7796, 4.8741, 5.4065, 6.5177, 4.7822, 5.2677, 4.6382, 4.6536, 6.3893, 5.6312, 5.5213, 5.9551, 4.8805, 5.1935, 5.9589, 5.1732, 5.1748, 4.813, 5.6981, 5.8022, 5.7432, 5.7129, 5.2646, 5.7693, 4.5846, 5.495, 5.2112, 5.4003, 4.3845, 5.6419, 5.4063, 6.9495, 5.2827, 6.3955, 4.956, 5.4736, 5.1836, 4.8464, 5.123, 5.9796, 6.2702, 5.7825, 5.9729, 4.8716, 4.1715, 5.2597, 6.0619, 5.388, 5.6511, 6.6098, 5.4768, 5.6487, 4.2051, 4.982, 5.7099, 6.0919, 4.5799, 5.5435, 6.8497, 4.9864, 6.014, 6.0964, 6.3845, 4.8437, 6.1197, 4.5833, 5.4411, 5.7447, 4.8421, 5.4759, 5.3076, 5.6079, 6.2494, 6.2847, 4.8712, 4.9312, 5.0816, 4.9824, 5.1148, 4.6366, 5.6438, 5.5806, 6.0967, 5.0274, 5.0272, 5.1443, 5.5902, 5.9728, 5.7669, 4.979, 5.143, 5.2585, 4.6664, 6.293, 4.9155, 4.9852, 4.4127, 4.8653, 4.4464, 5.3274, 5.8669, 4.914, 4.8426, 4.618, 5.1557, 5.2723, 6.3162, 4.7377, 6.7364, 5.5361, 5.0485, 5.6459, 4.9135, 5.4008, 4.9691, 6.9751, 6.0133, 5.4996, 5.2717, 6.6666, 5.9296, 5.513, 4.9769, 5.296, 5.0685, 5.244, 4.6951, 3.8942, 5.9887, 4.313, 5.0665, 4.8214, 4.4322, 4.5592, 4.9913, 4.8829, 6.2133, 4.6826, 5.4887, 6.0973, 5.5241, 4.7129, 5.531, 4.7189, 4.4078, 5.246, 5.1758, 5.2962, 7.2815, 5.129, 5.5305, 6.2607, 5.5855, 5.8111, 4.6437, 5.6121, 4.7901, 5.5895, 6.4078, 5.8238, 5.8839, 6.0466, 6.0317, 4.7008, 5.397, 4.466, 6.3103, 5.9896, 4.6241, 4.9633, 5.5856, 4.9698, 4.8872, 4.6155, 5.3664, 5.4083, 6.4829, 5.2193, 3.8664, 5.847, 4.8634, 5.8665, 5.5348, 5.4335, 5.5212, 5.9643, 5.1096, 4.3723, 5.3968, 5.5997, 5.6003, 6.0345, 5.0153, 5.4273, 4.7326, 5.4868, 5.3894, 5.6752, 5.7888, 5.364, 5.4972, 5.9301, 5.365, 5.178, 5.4204, 4.3111, 5.4584, 5.925, 5.5114, 6.473, 5.7235, 5.484, 5.2746, 5.986, 6.7999, 5.4634, 5.5493, 5.4243, 5.74, 4.8637, 5.2561, 6.5783, 4.8518, 4.8121, 4.6813, 4.9645, 4.7833, 5.3355, 4.92, 6.4121, 5.5833, 4.7918, 5.5814, 5.4551, 5.9758, 4.7621, 4.8065, 6.7913, 5.2257, 5.2503, 5.966, 6.3251, 6.049, 5.3635, 5.9465, 5.9304, 4.9972, 5.6571, 4.8442, 5.1462, 5.7096, 4.9295, 5.2885, 5.5071, 6.2828, 5.9705, 5.0879, 4.8962, 5.4742, 5.0921, 5.3026, 4.4404, 6.584, 5.3011, 5.1499, 5.527, 5.0082, 4.9595, 5.4121, 5.2108, 5.1375, 4.1406, 5.4184, 6.0888, 6.1917, 4.8823, 4.0352, 5.3555, 4.5853, 6.213, 5.7233, 5.8177, 4.8832, 5.1951, 6.3977, 4.2337, 4.6427, 5.7552, 4.7742, 5.2905, 4.6448, 5.1497, 5.474, 5.3327, 4.9674, 6.1972, 5.6656, 5.3444, 5.3256, 6.1385, 4.9826, 5.1754, 5.4665, 6.332, 4.9841, 5.8031, 5.7062, 4.8023, 5.6707, 6.6002, 6.2092, 4.3802, 5.4994, 5.4406, 6.5174, 4.7123, 5.0737, 4.5904, 6.7474, 6.149, 5.5067, 4.9801, 6.2977, 4.3492, 5.3797, 4.9953, 5.9924, 4.4469, 5.2366, 4.9444, 4.7301, 5.3459, 5.1378, 5.946, 4.9437, 5.4226, 5.1735, 6.4278, 5.8117, 5.1256, 6.7998, 6.231, 5.5084, 5.8903, 5.3321, 5.1218, 6.0871, 4.9986, 5.6934, 5.9571, 5.2128, 5.4273, 4.8641, 4.9651, 4.5532, 4.636, 4.6375, 5.1085, 5.1954, 5.4514, 4.9291, 5.9807, 6.1512, 6.3341, 6.041, 5.2319, 5.9113, 5.6885, 5.6416, 5.7031, 4.0867, 4.831, 5.2785, 5.0646, 6.3583, 4.5121, 4.7232, 5.1835, 5.3637, 5.7136, 5.2888, 4.8858, 6.2025, 5.33, 5.8975, 4.6889, 5.9646, 4.9933, 4.6773, 4.7705, 6.4755, 5.7105, 5.1868, 5.7639, 5.323, 6.5205, 4.4556, 5.2372, 5.1832, 5.8952, 5.399, 5.6315, 5.7364, 6.607, 5.5601, 5.637, 4.7062, 5.6261, 6.0479, 6.6299, 5.5276, 5.1476, 4.5844, 4.782, 4.7481, 4.6005, 5.9037, 5.3158, 4.9168, 5.2204, 4.646, 5.4845, 5.6134, 6.536, 4.939, 5.6229, 5.8376, 5.8146, 5.108, 5.0898, 4.8364, 4.8436, 5.6752, 5.0991, 5.6327, 5.7212, 5.2631, 5.0267, 5.0414, 4.0872, 6.2382, 5.2811, 4.8638, 6.1121, 4.9369, 6.3628, 4.1927, 4.1714, 4.689, 6.0882, 6.0837, 5.3379, 5.2942, 5.5581, 4.7236, 5.2516, 4.6467, 6.4544, 5.8377, 4.836, 5.6182, 6.2281, 6.8925, 7.6798, 4.7897, 5.0037, 4.5039, 4.5697, 5.5692, 5.7282, 5.8041, 5.0331, 5.0428, 5.3322, 6.5735, 5.3356, 4.5848, 6.1869, 5.258, 5.8164, 5.4754, 5.2307, 4.9677, 5.6356, 5.2781, 5.1453, 5.0252, 5.3377, 4.4232, 5.9166, 4.8418, 4.7754, 5.592, 5.6503, 5.1569, 4.9297, 5.8091, 4.4255, 6.061, 5.7856, 5.6846, 4.9143, 5.6277, 5.496, 4.2691, 4.7558, 5.4274, 4.9809, 4.8833, 6.373, 5.2912, 4.6474, 4.9557, 5.3582, 5.576, 4.6224, 5.6258, 5.8869, 4.334, 4.8813, 5.5896, 5.7566, 4.1715, 4.6059, 5.787, 5.5853, 4.1476, 4.6516, 5.6149, 4.7702, 5.1913, 5.35, 5.8999, 4.9662, 4.8837, 5.3009, 5.1159, 5.4444, 4.6144, 4.8509, 4.8624, 4.7845, 5.4233, 6.1408, 4.6376, 5.6305, 4.9376, 5.1163, 5.5251, 4.646, 4.424, 5.7693, 5.4602, 6.5178, 5.2697, 4.888, 4.735, 5.7287, 5.2199, 5.7412, 4.5262, 4.8078, 5.2279, 4.9382, 7.1032, 5.4566, 5.0765, 5.6073, 4.3224, 5.4663, 5.013, 5.6995, 4.7488, 5.4659, 5.4502, 5.1103, 5.9754, 5.2942, 4.8289, 5.7457, 5.6177, 4.8393, 6.0708, 5.7612, 5.3946, 4.9141, 6.4442, 5.7592, 5.3664, 5.2978, 5.5024, 5.0831, 5.4766, 5.4527, 5.0685, 5.6519, 4.8788, 4.6714, 4.2984, 5.5478, 4.2442, 5.4583, 5.8386, 4.8089, 4.7822, 5.0923, 5.0466, 6.0752, 6.5164, 4.2962, 7.4035, 4.9761, 6.2246, 5.6085, 5.4836, 5.8748, 5.2114, 4.4817, 6.5698, 4.9757, 5.9283, 5.9001, 6.0991, 6.0786, 5.8688, 4.7124, 5.4735, 4.8069, 5.9329, 5.0558, 5.5624, 4.7012, 5.5276, 4.4405, 6.1355, 5.5672, 5.8942, 5.5811, 4.96, 4.3636, 5.7845, 4.6648, 6.1025, 5.1364, 6.7109, 5.1262, 4.8941, 5.4458, 5.984, 5.124, 5.972, 4.019, 5.0713, 5.1741, 4.5197, 6.1227, 4.7076, 4.8794, 4.8855, 5.2547, 5.2608, 5.0752, 5.3582, 5.4008, 4.827, 4.8804, 4.8065, 6.3593, 4.9683, 5.2573, 5.955, 3.9723, 5.1321, 4.919, 4.8763, 5.3119, 5.0826, 5.0491, 4.2027, 5.0769, 5.3415, 5.5866, 5.5818, 5.7249, 5.5682, 5.3146, 4.6013, 4.6417, 5.1299, 7.6188, 5.2687, 5.0076, 5.3304, 6.5183, 4.4722, 5.3989, 5.208, 6.6057, 4.5461, 5.4331, 5.0951, 5.1402, 5.9496, 5.477, 4.9894, 5.1782, 5.7472, 4.7328, 4.5809, 7.3916, 5.2497, 6.0513, 5.4237, 6.3372, 5.3606, 5.9299, 5.1597, 5.3787, 5.2788, 5.8216, 4.6517, 5.8701, 6.1434, 5.8112, 6.3754, 5.9268, 5.4812, 6.0171, 5.2928, 5.8063, 5.3066, 5.4695, 5.8034, 5.1473, 5.0012, 6.2413, 5.7758, 5.701, 4.7328, 4.5908, 4.9162, 5.4433, 6.0993, 5.5555, 5.837, 4.8815, 4.6664, 6.213, 5.1331, 5.232, 4.1692, 5.2784, 5.0057, 5.6786, 5.8524, 5.7184, 6.3594, 5.0269, 5.0148, 5.4836, 5.9542, 5.0082, 4.376, 5.7392, 5.1869, 6.0834, 4.3367, 5.2323, 6.3185, 5.0188, 5.6961, 5.1454, 4.5158, 4.7967, 4.952, 6.8111, 5.5945, 4.3643, 4.2198, 4.8032, 5.614, 4.3068, 5.0364, 5.7536, 5.0148, 5.2306, 5.8325, 5.585, 5.4802, 5.8759, 5.7985, 4.9191, 5.6982, 5.9389, 5.4144, 5.752, 5.3622, 6.1131, 5.2474, 5.2317, 5.8128, 5.7787, 5.5097, 5.06, 5.1025, 5.4079, 4.9107, 4.5888, 6.2596, 6.2486, 5.2853, 5.5866, 5.5292, 4.7264, 5.6394, 5.9725, 6.1485, 4.4324, 5.3217, 4.73, 5.36, 6.6192, 4.3262, 4.952, 5.4784, 5.6197, 5.6496, 4.4487, 5.5552, 5.6823, 4.8202, 5.4856, 5.5164, 4.6292, 5.0438, 5.2429, 4.9744, 5.4673, 5.6338, 5.5391, 5.5794, 5.3151, 5.3779, 4.8005, 4.5339, 4.6883, 4.9051, 4.7487, 4.4228, 5.5808, 5.288, 5.8286, 5.4017, 6.3334, 5.6042, 6.1897, 5.4093, 5.0838, 4.9531, 4.7559, 5.8047, 5.6889, 4.6267, 6.3037, 4.1979, 6.0787, 5.6162, 4.5857, 5.7645, 5.1405, 5.539, 5.1624, 4.5967, 5.0831, 5.0366, 5.6221, 5.0058, 5.1921, 5.4101, 5.7062, 4.4381, 4.8505, 5.7353, 5.025, 4.4268, 4.3194, 5.5578, 5.9425, 6.4261, 6.0987, 5.571, 4.3847, 5.1351, 5.021, 5.3348, 5.3179, 5.6649, 5.6855, 4.7947, 5.0911, 6.4315], "mc_summary": [{"domain": "Optical (Phase 2A)", "metric": "Mode 1 Mean Irradiance (z=50+/-3mm, Tj=45C)", "unit": "mW/cm^2", "mean": 5.3699012755744, "std": 0.598072292288728, "p5_0": 4.432424253865472, "p95_0": 6.394501191737494}, {"domain": "Optical (Phase 2A)", "metric": "Mode 1 Spatial CV (%)", "unit": "%", "mean": 8.150277758636532, "std": 0.5718135329325724, "p5_0": 7.21891146701764, "p95_0": 9.100023091955048}, {"domain": "Optical (Phase 2A)", "metric": "Open-Loop 4 J/cm^2 Time", "unit": "min", "mean": 12.567656707258651, "std": 1.3896825555647674, "p5_0": 10.42562425943874, "p95_0": 15.040678161897278}, {"domain": "Thermal (Phase 2B)", "metric": "Integrated Peak Heatsink Temp", "unit": "degC", "mean": 34.03679994916325, "std": 3.672082230491179, "p5_0": 27.5981113044001, "p95_0": 38.545413044641286}, {"domain": "Thermal (Phase 2B)", "metric": "Integrated Fluence Error", "unit": "%", "mean": 0.0937118376892744, "std": 8.389995492479702, "p5_0": -13.118472979575746, "p95_0": 13.413449376564918}, {"domain": "Thermal (Phase 2B)", "metric": "Integrated Fan Energy", "unit": "Wh", "mean": 0.0010703180074717, "std": 0.0051900345719998, "p5_0": 0.0, "p95_0": 0.0035008368656063}, {"domain": "Energy (Solar+Batt)", "metric": "Daily Solar Harvest (Hyderabad +/-12%)", "unit": "Wh/day", "mean": 19.74980918753676, "std": 2.351901969153862, "p5_0": 15.991179228496922, "p95_0": 23.66552258721431}, {"domain": "Energy (Solar+Batt)", "metric": "Battery Usable Capacity (80% DoD)", "unit": "Wh", "mean": 14.387565034780344, "std": 0.5792917494989243, "p5_0": 13.447176737305718, "p95_0": 15.339846327154708}, {"domain": "Energy (Solar+Batt)", "metric": "Supported 4 J/cm^2 Sessions/Charge", "unit": "count", "mean": 20.67033633372828, "std": 2.428651777852758, "p5_0": 16.974005773334348, "p95_0": 24.70256203600113}, {"domain": "Energy (Solar+Batt)", "metric": "Energy Autonomy Ratio @ 12/day", "unit": "ratio", "mean": 2.363938148391872, "std": 0.381514097114635, "p5_0": 1.7717853038393805, "p95_0": 3.061573600178992}], "thermal_35c": [{"strategy": "passive", "max_t_hs_c": 39.99615177116061, "max_t_j_c": 40.59216992461735, "achieved_fluence_j_cm2": 2.174066226841408, "fluence_error_pct": -45.64834432896481, "total_battery_energy_wh": 0.2971321953567542, "fan_energy_wh": 0.0, "termination_reason": "INFEASIBLE_THERMAL_LIMIT"}, {"strategy": "constant_active", "max_t_hs_c": 36.69948628957368, "max_t_j_c": 37.29819680135171, "achieved_fluence_j_cm2": 3.733533652843779, "fluence_error_pct": -6.661658678905525, "total_battery_energy_wh": 0.6297240392447628, "fan_energy_wh": 0.1234092071983301, "termination_reason": "FIXED_TIMER_EXPIRED"}, {"strategy": "reactive", "max_t_hs_c": 37.11671898878204, "max_t_j_c": 37.71527191705196, "achieved_fluence_j_cm2": 3.7260051878988674, "fluence_error_pct": -6.849870302528316, "total_battery_energy_wh": 0.546956257234073, "fan_energy_wh": 0.0407626662985281, "termination_reason": "FIXED_TIMER_EXPIRED"}, {"strategy": "predictive_thermal", "max_t_hs_c": 38.56071409569866, "max_t_j_c": 39.15790934551983, "achieved_fluence_j_cm2": 3.698747117744008, "fluence_error_pct": -7.531322056399814, "total_battery_energy_wh": 0.5092640512117218, "fan_energy_wh": 0.003665736259311, "termination_reason": "FIXED_TIMER_EXPIRED"}, {"strategy": "integrated_optical_thermal", "max_t_hs_c": 38.56071409569866, "max_t_j_c": 39.15790934551983, "achieved_fluence_j_cm2": 4.000632867795574, "fluence_error_pct": 0.0158216948893397, "total_battery_energy_wh": 0.5511497824807607, "fan_energy_wh": 0.0041222928424008, "termination_reason": "TARGET_FLUENCE_REACHED"}]};
+const P = V3_DATA.params;
+let lastLiveTrace = [];
+
+function ledVf(ch, iBranch, tj) {
+  const L = P.leds[ch];
+  const vt = 0.02585;
+  const n = 2.0;
+  const ir = L.i_ref_a.value, vr = L.v_f_ref_v.value, rs = L.r_s_ohm.value;
+  const iSaf = Math.max(iBranch, 1e-4);
+  const dvLog = n * vt * Math.log(iSaf / ir);
+  const dvRs = rs * (iSaf - ir);
+  const dvT = L.dvf_dt_v_per_c.value * (tj - 25.0);
+  return Math.max(1.0, vr + dvLog + dvRs + dvT);
+}
+
+function ledPhi(ch, iBranch, tj) {
+  const L = P.leds[ch];
+  const vf = ledVf(ch, iBranch, tj);
+  const pEl = vf * iBranch;
+  const wpeRef = L.phi_e_ref_w.value / (L.v_f_ref_v.value * L.i_ref_a.value);
+  const ratio = Math.min(1.0, iBranch / L.i_ref_a.value);
+  const lowF = L.wpe_low_current_factor.value + (1.0 - L.wpe_low_current_factor.value) * ratio;
+  const droop = Math.max(0.5, 1.0 - L.thermal_droop_per_c.value * (tj - 25.0));
+  const wpe = Math.min(0.95, wpeRef * lowF * droop);
+  return [pEl, pEl * wpe, wpe];
+}
+
+function tpsLoss(vIn, vOut, iOut) {
+  const T = P.drivers.tps61165;
+  const rds = vIn <= 3.15 ? T.rds_on_3v0_ohm.value : T.rds_on_3v6_ohm.value;
+  const d = Math.max(0.05, Math.min(0.90, 1.0 - vIn / vOut));
+  const iL = iOut / (1.0 - d);
+  const di = (vIn * d) / (T.inductor_l_h.value * T.f_sw_hz.value);
+  const iPk = iL + 0.5 * di;
+  const pSw = iL * iL * (rds * d + T.inductor_dcr_ohm.value);
+  const pDiode = T.diode_ss34_vf_v.value * iOut;
+  const pTr = 0.5 * vOut * iL * T.f_sw_hz.value * T.t_sw_overlap_s.value;
+  const pQ = T.i_q_switching_a.value * vIn;
+  const pLoss = pSw + pDiode + pTr + pQ;
+  const pOut = vOut * iOut;
+  const pIn = pOut + pLoss;
+  return { pIn, pLoss, iPk, eta: pOut / Math.max(pIn, 1e-6) };
+}
+
+function vOcFromSoc(soc) {
+  const s = [0, 0.05, 0.10, 0.20, 0.35, 0.50, 0.70, 0.85, 0.95, 1.0];
+  const v = [2.50, 3.00, 3.25, 3.44, 3.55, 3.65, 3.82, 3.98, 4.12, 4.20];
+  const x = Math.max(0, Math.min(1, soc));
+  for (let i = 0; i < s.length - 1; i++) {
+    if (x <= s[i + 1]) {
+      return v[i] + ((x - s[i]) / (s[i + 1] - s[i])) * (v[i + 1] - v[i]);
+    }
+  }
+  return 4.20;
+}
+
+function generateCheckerboard(pitchMm) {
+  const red = [], nir = [], all = [];
+  for (let r = 0; r < 6; r++) {
+    for (let c = 0; c < 6; c++) {
+      const x = (c - 2.5) * pitchMm, y = (r - 2.5) * pitchMm;
+      all.push([x, y, ((r + c) % 2 === 0) ? "R" : "N"]);
+      if ((r + c) % 2 === 0) red.push([x, y]);
+      else nir.push([x, y]);
+    }
+  }
+  return { red, nir, all };
+}
+
+function computeIrradianceGrid(posList, phi1, zMm, spanMm = 60.0, nGrid = 31) {
+  const step = spanMm / (nGrid - 1);
+  const zCm = zMm * 0.1;
+  const vals = new Float64Array(nGrid * nGrid);
+  const half = 20.0;
+  let sumM = 0, cntM = 0, minM = 1e9, maxM = 0, sqM = 0;
+  for (let iy = 0; iy < nGrid; iy++) {
+    const y = -spanMm / 2 + iy * step;
+    for (let ix = 0; ix < nGrid; ix++) {
+      const x = -spanMm / 2 + ix * step;
+      let e = 0.0;
+      for (let k = 0; k < posList.length; k++) {
+        const dx = (x - posList[k][0]) * 0.1;
+        const dy = (y - posList[k][1]) * 0.1;
+        const r2 = dx * dx + dy * dy + zCm * zCm;
+        const r = Math.sqrt(r2);
+        const cosT = zCm / r;
+        // m = 1.0 Lambertian (120 deg FWHM): E = 1000 * Phi * (2 / (2 * pi * r^2)) * cosT = 1000 * Phi * cosT / (pi * r^2)
+        e += 1000.0 * phi1 * (cosT / (Math.PI * r2));
+      }
+      vals[iy * nGrid + ix] = e;
+      if (Math.abs(x) <= half && Math.abs(y) <= half) {
+        sumM += e; cntM++; if (e < minM) minM = e; if (e > maxM) maxM = e;
+      }
+    }
+  }
+  const meanM = sumM / Math.max(1, cntM);
+  for (let iy = 0; iy < nGrid; iy++) {
+    const y = -spanMm / 2 + iy * step;
+    for (let ix = 0; ix < nGrid; ix++) {
+      const x = -spanMm / 2 + ix * step;
+      if (Math.abs(x) <= half && Math.abs(y) <= half) {
+        const d = vals[iy * nGrid + ix] - meanM;
+        sqM += d * d;
+      }
+    }
+  }
+  const stdM = Math.sqrt(sqM / Math.max(1, cntM));
+  return { vals, nGrid, meanM, minM, maxM, cvPct: (stdM / Math.max(meanM, 1e-9)) * 100.0, minMax: minM / Math.max(maxM, 1e-9) };
+}
+
+function updateAll() {
+  const mode = document.getElementById("ctrl_mode").value;
+  const pitchMm = parseFloat(document.getElementById("ctrl_geom").value);
+  const zMm = parseFloat(document.getElementById("ctrl_z").value);
+  const iCmdMa = parseFloat(document.getElementById("ctrl_i").value);
+  const tAmb = parseFloat(document.getElementById("ctrl_tamb").value);
+  const socPct = parseFloat(document.getElementById("ctrl_soc").value);
+  const gSol = parseFloat(document.getElementById("ctrl_g").value);
+  const fanCond = document.getElementById("ctrl_fan").value;
+  const hTarget = parseFloat(document.getElementById("ctrl_h").value);
+
+  document.getElementById("lbl_z").textContent = zMm.toFixed(0) + " mm";
+  document.getElementById("lbl_i").textContent = iCmdMa.toFixed(1) + " mA";
+  document.getElementById("lbl_tamb").textContent = tAmb.toFixed(1) + " °C";
+  document.getElementById("lbl_soc").textContent = socPct.toFixed(0) + " %";
+  document.getElementById("lbl_g").textContent = gSol.toFixed(0) + " W/m²";
+  document.getElementById("lbl_h").textContent = hTarget.toFixed(1) + " J/cm²";
+
+  const iCmd = iCmdMa / 1000.0;
+  const soc = socPct / 100.0;
+  const vOc = vOcFromSoc(soc);
+
+  // Fan effectiveness & PWM selection
+  let fanHealth = 1.0, uFan = 0.0;
+  if (fanCond === "full") uFan = 1.0;
+  else if (fanCond === "passive") uFan = 0.0;
+  else if (fanCond === "degraded") { fanHealth = 0.5; uFan = 1.0; }
+  else if (fanCond === "fail") { fanHealth = 0.0; uFan = 0.0; }
+  else { // Adaptive predictive heuristic matching two-tier threshold
+    if (tAmb >= 36.5) uFan = 1.0;
+    else if (tAmb >= 31.5) uFan = 0.45 + 0.55 * ((tAmb - 31.5) / 5.0);
+    else uFan = 0.0;
+  }
+
+  const pFanMax = P.thermal_network.fan_voltage_v.value * P.thermal_network.fan_current_a.value;
+  const etaAux = P.drivers.aux_fan_tps61023.efficiency.value;
+  const pFanLoad = (uFan > 0 && fanHealth > 0) ? pFanMax * Math.pow(uFan, P.phase2b.fan_power_exponent.value) : 0.0;
+  const pFanBatt = pFanLoad / etaAux;
+  const pFanLoss = pFanBatt - pFanLoad;
+
+  // Simulate 20 min thermal transient (dt=1s Euler sub-stepped) with feedback at t=final
+  const tn = P.thermal_network;
+  const uEff = Math.min(1.2, uFan * fanHealth);
+  const blend = Math.pow(uEff, P.phase2b.cooling_convection_exponent.value);
+  const gHs = (1 / tn.r_hs_air_passive_k_per_w.value) + ((1 / tn.r_hs_air_active_k_per_w.value) - (1 / tn.r_hs_air_passive_k_per_w.value)) * blend;
+  const gAa = (1 / tn.r_air_amb_passive_k_per_w.value) + ((1 / tn.r_air_amb_active_k_per_w.value) - (1 / tn.r_air_amb_passive_k_per_w.value)) * blend;
+  const gHe = (1 / 12.0) + ((1 / 4.5) - (1 / 12.0)) * blend;
+  const rJhs = tn.r_tim_k_per_w.value + (mode === "mode1"
+    ? 1.0 / (18 / P.leds.red_660.r_th_js_real_k_per_w.value + 18 / P.leds.nir_850.r_th_js_real_k_per_w.value)
+    : P.leds.blue_450.r_th_js_real_k_per_w.value / 36.0);
+  const gJ = 1.0 / rJhs;
+
+  let tj = tAmb, ths = tAmb, tair = tAmb;
+  let lastOp = null;
+  lastLiveTrace = [];
+  for (let sec = 0; sec <= 1200; sec += 2) {
+    let pLed = 0, pThLed = 0, pBal = 0;
+    const vRail = mode === "mode1" ? P.drivers.mode1_boost_v_out_v.value : P.drivers.mode2_blue_boost_v_out_v.value;
+    if (mode === "mode1") {
+      const ib = iCmd / 12.0;
+      const [pr, phir] = ledPhi("red_660", ib, tj);
+      const [pn, phin] = ledPhi("nir_850", ib, tj);
+      pLed = 18 * (pr + pn); pThLed = pLed - 18 * (phir + phin);
+      pBal = 6 * Math.max(0, vRail - 3 * ledVf("red_660", ib, tj)) * ib + 6 * Math.max(0, vRail - 3 * ledVf("nir_850", ib, tj)) * ib;
+    } else {
+      const ib = iCmd / 18.0;
+      const [pb, phib] = ledPhi("blue_450", ib, tj);
+      pLed = 36 * pb; pThLed = pLed - 36 * phib;
+      pBal = 18 * Math.max(0, vRail - 2 * ledVf("blue_450", ib, tj)) * ib;
+    }
+    const vBatt = Math.max(2.5, vOc - 0.8 * 0.04);
+    const tl = tpsLoss(vBatt, vRail, iCmd);
+    const pEncl = tl.pLoss + pBal + P.drivers.tps61165.v_ref_v.value * iCmd + pFanLoss;
+    lastOp = { pLed, pBatt: tl.pIn + pFanBatt, vBatt, iPk: tl.iPk, eta: tl.eta, pThLed, pEncl };
+    if (sec % 10 === 0) lastLiveTrace.push({ t_min: sec / 60, tj, ths, tair });
+
+    for (let s = 0; s < 4; s++) {
+      const dt = 0.5;
+      const dtj = (pThLed - gJ * (tj - ths)) / tn.c_th_j_j_per_k.value;
+      const dths = (gJ * (tj - ths) - gHs * (ths - tAmb) - gHe * (ths - tair)) / tn.c_th_hs_j_per_k.value;
+      const dtair = (pEncl + gHe * (ths - tair) - gAa * (tair - tAmb)) / tn.c_th_air_j_per_k.value;
+      tj += dt * dtj; ths += dt * dths; tair += dt * dtair;
+    }
+  }
+
+  // Compute optical map at operating T_j (after thermal settle)
+  const pos = generateCheckerboard(pitchMm);
+  let meanIrr = 0, subStr = "", mapObj = null;
+  if (mode === "mode1") {
+    const [, phiR] = ledPhi("red_660", iCmd / 12.0, tj);
+    const [, phiN] = ledPhi("nir_850", iCmd / 12.0, tj);
+    const mR = computeIrradianceGrid(pos.red, phiR, zMm);
+    const mN = computeIrradianceGrid(pos.nir, phiN, zMm);
+    const comb = new Float64Array(mR.vals.length);
+    for (let i = 0; i < comb.length; i++) comb[i] = mR.vals[i] + mN.vals[i];
+    // Recompute mask stats on combined
+    const nG = mR.nGrid, step = 60.0 / (nG - 1);
+    let s = 0, c = 0, mn = 1e9, mx = 0, sq = 0;
+    for (let iy = 0; iy < nG; iy++) for (let ix = 0; ix < nG; ix++) {
+      const x = -30 + ix * step, y = -30 + iy * step;
+      if (Math.abs(x) <= 20 && Math.abs(y) <= 20) { const v = comb[iy * nG + ix]; s += v; c++; if (v < mn) mn = v; if (v > mx) mx = v; }
+    }
+    const mean = s / c;
+    for (let iy = 0; iy < nG; iy++) for (let ix = 0; ix < nG; ix++) {
+      const x = -30 + ix * step, y = -30 + iy * step;
+      if (Math.abs(x) <= 20 && Math.abs(y) <= 20) sq += (comb[iy * nG + ix] - mean) ** 2;
+    }
+    meanIrr = mean;
+    mapObj = { vals: comb, nGrid: nG, meanM: mean, minM: mn, maxM: mx, cvPct: (Math.sqrt(sq / c) / mean) * 100, minMax: mn / mx };
+    subStr = `Red ${mR.meanM.toFixed(2)} + NIR ${mN.meanM.toFixed(2)}`;
+  } else {
+    const [, phiB] = ledPhi("blue_450", iCmd / 18.0, tj);
+    mapObj = computeIrradianceGrid(pos.all.map(p => [p[0], p[1]]), phiB, zMm);
+    meanIrr = mapObj.meanM;
+    subStr = `451 nm Blue Only`;
+  }
+
+  const durMin = (hTarget * 1000.0 / Math.max(meanIrr, 0.01)) / 60.0;
+  const eSessWh = lastOp.pBatt * (durMin / 60.0);
+
+  // Solar power
+  const sh = P.solar_harvester;
+  const tCell = tAmb + gSol * ((sh.panel_noct_c.value - 20.0) / 800.0);
+  const pPv = gSol >= 20 ? Math.max(0, sh.panel_p_mp_stc_w.value * (gSol / 1000.0) * (1.0 - sh.panel_gamma_per_c.value * (tCell - 25.0)) * sh.cn3791_efficiency.value) : 0.0;
+
+  // Constraints check
+  const warns = [];
+  let feasible = true;
+  if (ths > 41.0) { warns.push(`Heatsink T_hs=${ths.toFixed(1)}°C > 41.0°C`); feasible = false; }
+  if (tj > 85.0) { warns.push(`Junction T_j=${tj.toFixed(1)}°C > 85.0°C`); feasible = false; }
+  if (lastOp.iPk > 0.96) warns.push(`TPS61165 I_pk=${lastOp.iPk.toFixed(2)}A > 0.96A I_LIM`);
+  if (soc < 0.20) { warns.push(`Battery SoC=${socPct}% < 20% reserve`); feasible = false; }
+  if (durMin > 60.0) { warns.push(`Duration ${durMin.toFixed(1)} min > 60 min timeout`); feasible = false; }
+
+  const ban = document.getElementById("status_banner");
+  if (!feasible) { ban.className = "status-banner st-fail"; ban.textContent = "INFEASIBLE OPERATING POINT — " + warns.join(" | "); }
+  else if (warns.length > 0) { ban.className = "status-banner st-warn"; ban.textContent = "WARNING (DERATING NEEDED) — " + warns.join(" | "); }
+  else { ban.className = "status-banner st-ok"; ban.textContent = "FEASIBLE (SIMULATED) — Within TPS61165 I_LIM, SoC Reserve & 41.0°C Research Constraints"; }
+
+  // Update KPIs & SVG
+  document.getElementById("k_irrad").textContent = meanIrr.toFixed(2) + " mW/cm²";
+  document.getElementById("k_irrad_sub").textContent = subStr;
+  document.getElementById("k_cv").textContent = mapObj.cvPct.toFixed(2) + " %";
+  document.getElementById("k_minmax").textContent = "Min/Max = " + mapObj.minMax.toFixed(3);
+  document.getElementById("k_time").textContent = durMin.toFixed(1) + " min";
+  document.getElementById("k_fluence_sub").textContent = `Target ${hTarget.toFixed(1)} J/cm²`;
+  document.getElementById("k_tj").textContent = tj.toFixed(1) + " °C";
+  document.getElementById("k_ths").textContent = ths.toFixed(1) + " °C";
+  document.getElementById("k_pwr").textContent = lastOp.pBatt.toFixed(2) + " W";
+  document.getElementById("k_ipk").textContent = `I_pk=${lastOp.iPk.toFixed(2)}A | eta ${(lastOp.eta * 100).toFixed(0)}%`;
+  document.getElementById("k_esess").textContent = eSessWh.toFixed(3) + " Wh";
+  document.getElementById("k_vbat").textContent = `V_oc = ${vOc.toFixed(2)} V`;
+  document.getElementById("k_psol").textContent = pPv.toFixed(2) + " W";
+  document.getElementById("k_fanpwm").textContent = `Fan PWM ${(uFan * 100).toFixed(0)}% (${pFanBatt.toFixed(2)}W)`;
+
+  document.getElementById("svg_pv").textContent = `${pPv.toFixed(2)} W (${gSol} W/m²)`;
+  document.getElementById("svg_bat").textContent = `SoC ${socPct}% | ${vOc.toFixed(2)} V`;
+  document.getElementById("svg_drv").textContent = `${iCmdMa.toFixed(0)} mA | I_pk ${lastOp.iPk.toFixed(2)} A`;
+  document.getElementById("svg_tgt").textContent = `z = ${zMm} mm | 40x40mm`;
+  document.getElementById("svg_irr").textContent = `${meanIrr.toFixed(2)} mW/cm² (CV ${mapObj.cvPct.toFixed(1)}%)`;
+  document.getElementById("svg_fan").textContent = `PWM ${(uFan * 100).toFixed(0)}% | ${pFanBatt.toFixed(2)} W`;
+
+  // Render LED matrix inside SVG
+  const gLeds = document.getElementById("svg_leds");
+  gLeds.innerHTML = "";
+  for (let r = 0; r < 6; r++) for (let c = 0; c < 6; c++) {
+    const cx = 212 + c * 21, cy = 154 + r * 11.5;
+    const isRed = (r + c) % 2 === 0;
+    const col = mode === "mode2_blue" ? "#3b82f6" : (isRed ? "#ef4444" : "#a855f7");
+    const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    dot.setAttribute("cx", cx); dot.setAttribute("cy", cy); dot.setAttribute("r", 3.6);
+    dot.setAttribute("fill", col);
+    gLeds.appendChild(dot);
+  }
+
+  drawHeatmap(mapObj);
+  drawThermalCurve();
+}
+
+function drawHeatmap(mapObj) {
+  const cv = document.getElementById("cv_heatmap"), ctx = cv.getContext("2d");
+  const W = cv.width, H = cv.height;
+  ctx.clearRect(0, 0, W, H);
+  const pad = 28, sz = Math.min(W - pad * 2 - 48, H - pad * 2);
+  const ox = 20, oy = 18;
+  const n = mapObj.nGrid, cw = sz / n;
+  const vmax = Math.max(mapObj.maxM, 1.0);
+  for (let iy = 0; iy < n; iy++) for (let ix = 0; ix < n; ix++) {
+    const f = Math.min(1, mapObj.vals[(n - 1 - iy) * n + ix] / vmax);
+    const r = Math.round(25 + 225 * Math.pow(f, 0.85));
+    const g = Math.round(45 + 140 * Math.pow(f, 1.7));
+    const b = Math.round(140 * (1 - f) + 30);
+    ctx.fillStyle = `rgb(${r},${g},${b})`;
+    ctx.fillRect(ox + ix * cw, oy + iy * cw, cw + 0.8, cw + 0.8);
+  }
+  // 40x40 mm target dashed box inside 60x60 mm plane -> 1/6 to 5/6
+  ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.6; ctx.setLineDash([4, 3]);
+  ctx.strokeRect(ox + sz / 6, oy + sz / 6, sz * 2 / 3, sz * 2 / 3);
+  ctx.setLineDash([]);
+  ctx.fillStyle = "#e2e8f0"; ctx.font = "11px sans-serif";
+  ctx.fillText("60x60 mm Plane | Dashed: 40x40 mm Target", ox, oy + sz + 16);
+  // Colorbar
+  const bx = ox + sz + 14;
+  for (let y = 0; y < sz; y++) {
+    const f = 1 - y / sz;
+    ctx.fillStyle = `rgb(${Math.round(25 + 225 * Math.pow(f, 0.85))},${Math.round(45 + 140 * Math.pow(f, 1.7))},${Math.round(140 * (1 - f) + 30)})`;
+    ctx.fillRect(bx, oy + y, 12, 2);
+  }
+  ctx.fillText(vmax.toFixed(1), bx + 16, oy + 10);
+  ctx.fillText("mW/cm²", bx + 14, oy + 24);
+  ctx.fillText("0.0", bx + 16, oy + sz);
+}
+
+function drawThermalCurve() {
+  const cv = document.getElementById("cv_thermal"), ctx = cv.getContext("2d");
+  const W = cv.width, H = cv.height;
+  ctx.clearRect(0, 0, W, H);
+  const padL = 48, padR = 20, padT = 18, padB = 30;
+  const pw = W - padL - padR, ph = H - padT - padB;
+  let yMin = 100, yMax = 45;
+  lastLiveTrace.forEach(p => { yMin = Math.min(yMin, p.ths - 2); yMax = Math.max(yMax, p.tj + 2); });
+  yMin = Math.floor(yMin / 2) * 2; yMax = Math.ceil(yMax / 2) * 2;
+  const xOf = t => padL + (t / 20.0) * pw;
+  const yOf = v => padT + ph - ((v - yMin) / Math.max(1, yMax - yMin)) * ph;
+
+  ctx.strokeStyle = "#263449"; ctx.lineWidth = 1;
+  for (let k = 0; k <= 4; k++) {
+    const yy = padT + (k / 4) * ph;
+    ctx.beginPath(); ctx.moveTo(padL, yy); ctx.lineTo(W - padR, yy); ctx.stroke();
+    ctx.fillStyle = "#94a3b8"; ctx.font = "10px sans-serif";
+    ctx.fillText((yMax - (k / 4) * (yMax - yMin)).toFixed(1) + "°C", 6, yy + 3);
+  }
+  if (41.0 >= yMin && 41.0 <= yMax) {
+    ctx.strokeStyle = "#ef4444"; ctx.setLineDash([5, 4]);
+    ctx.beginPath(); ctx.moveTo(padL, yOf(41.0)); ctx.lineTo(W - padR, yOf(41.0)); ctx.stroke();
+    ctx.setLineDash([]); ctx.fillStyle = "#fca5a5"; ctx.fillText("41.0°C Research Cap", padL + 8, yOf(41.0) - 5);
+  }
+  const plotLine = (key, col) => {
+    ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.beginPath();
+    lastLiveTrace.forEach((p, idx) => { const x = xOf(p.t_min), y = yOf(p[key]); if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
+    ctx.stroke();
+  };
+  plotLine("tj", "#f59e0b"); plotLine("ths", "#22c55e"); plotLine("tair", "#38bdf8");
+  ctx.fillStyle = "#e2e8f0"; ctx.font = "10.5px sans-serif";
+  ctx.fillText("Time (0 – 20 min)", padL + pw / 2 - 40, H - 6);
+  ctx.fillStyle = "#f59e0b"; ctx.fillText("— T_j", W - 180, 14);
+  ctx.fillStyle = "#22c55e"; ctx.fillText("— T_hs", W - 130, 14);
+  ctx.fillStyle = "#38bdf8"; ctx.fillText("— T_air", W - 80, 14);
+}
+
+function populateDashboardTables() {
+  const tbA = document.querySelector("#tbl_arch tbody");
+  V3_DATA.arch_stress.forEach(r => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td>${r.architecture}</td><td>${r.max_channel_cv_pct.toFixed(2)}%</td><td>${r.max_t_hs_c.toFixed(2)}°C</td><td>${r.fluence_error_pct.toFixed(2)}%</td><td>${r.total_battery_energy_wh.toFixed(3)}</td><td>${r.termination_reason}</td>`;
+    tbA.appendChild(tr);
+  });
+  const tbM = document.querySelector("#tbl_mc tbody");
+  V3_DATA.mc_summary.forEach(r => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td>${r.domain}</td><td>${r.metric}</td><td>${r.unit}</td><td>${r.mean.toFixed(3)} ± ${r.std.toFixed(3)}</td><td>[${r.p5_0.toFixed(3)}, ${r.p95_0.toFixed(3)}]</td>`;
+    tbM.appendChild(tr);
+  });
+}
+
+function drawStaticDashboardCharts() {
+  // 1) Solar monthly SoC
+  const cvS = document.getElementById("cv_solar"), ctxS = cvS.getContext("2d");
+  const W = cvS.width, H = cvS.height, padL = 44, padR = 16, padT = 18, padB = 26, pw = W - padL - padR, ph = H - padT - padB;
+  ctxS.strokeStyle = "#263449"; ctxS.lineWidth = 1;
+  [20, 40, 60, 80, 100].forEach(v => {
+    const y = padT + ph - ((v - 15) / 88) * ph;
+    ctxS.beginPath(); ctxS.moveTo(padL, y); ctxS.lineTo(W - padR, y); ctxS.stroke();
+    ctxS.fillStyle = "#94a3b8"; ctxS.font = "10px sans-serif"; ctxS.fillText(v + "%", 8, y + 3);
+  });
+  const drawSLine = (arr, col) => {
+    ctxS.strokeStyle = col; ctxS.lineWidth = 2; ctxS.beginPath();
+    arr.forEach((r, i) => {
+      const x = padL + (i / 11) * pw, y = padT + ph - ((r.mean_soc - 15) / 88) * ph;
+      if (i === 0) ctxS.moveTo(x, y); else ctxS.lineTo(x, y);
+    });
+    ctxS.stroke();
+  };
+  drawSLine(V3_DATA.solar_monthly_fixed, "#ef4444");
+  drawSLine(V3_DATA.solar_monthly_adaptive, "#22c55e");
+  ctxS.fillStyle = "#ef4444"; ctxS.fillText("— Fixed Schedule Mean SoC", 55, 14);
+  ctxS.fillStyle = "#22c55e"; ctxS.fillText("— Adaptive Scheduler Mean SoC", 230, 14);
+  ctxS.fillStyle = "#94a3b8"; ctxS.fillText("Month (Jan – Dec 2024 Hyderabad NASA POWER)", W / 2 - 110, H - 6);
+
+  // 2) Pareto
+  const cvP = document.getElementById("cv_pareto"), ctxP = cvP.getContext("2d");
+  const pw2 = cvP.width - 52, ph2 = cvP.height - 44;
+  ctxP.strokeStyle = "#38bdf8"; ctxP.lineWidth = 2; ctxP.beginPath();
+  V3_DATA.pareto.forEach((p, idx) => {
+    const x = 38 + (p.max_channel_cv_pct / 16.0) * pw2;
+    const y = 16 + ph2 - (p.m1_energy_4j_wh / 1.05) * ph2;
+    if (idx === 0) ctxP.moveTo(x, y); else ctxP.lineTo(x, y);
+  });
+  ctxP.stroke();
+  ctxP.fillStyle = "#e2e8f0"; ctxP.font = "10px sans-serif";
+  ctxP.fillText("Wavelength-Fair Pareto (CV vs Wh)", 38, 13);
+  ctxP.fillText("Worst Ch CV (%)", 100, cvP.height - 6);
+
+  // 3) MC Histogram
+  const cvM = document.getElementById("cv_mc"), ctxM = cvM.getContext("2d");
+  const bins = new Array(20).fill(0);
+  V3_DATA.mc_irradiance_samples.forEach(v => {
+    const idx = Math.max(0, Math.min(19, Math.floor((v - 3.6) / (4.2 / 20))));
+    bins[idx]++;
+  });
+  const bmax = Math.max(...bins, 1);
+  bins.forEach((c, i) => {
+    const bh = (c / bmax) * (cvM.height - 46);
+    ctxM.fillStyle = "#38bdf8";
+    ctxM.fillRect(26 + i * ((cvM.width - 36) / 20), cvM.height - 26 - bh, ((cvM.width - 36) / 20) - 2, bh);
+  });
+  ctxM.fillStyle = "#e2e8f0"; ctxM.font = "10px sans-serif";
+  ctxM.fillText("MC Irradiance Spread (3.6–7.8 mW/cm²)", 26, 13);
+  ctxM.fillText("Mode 1 Irradiance (mW/cm²)", 75, cvM.height - 6);
+}
+
+function exportSimulationCSV() {
+  const header = "time_min,t_j_c,t_hs_c,t_air_c\n";
+  const body = lastLiveTrace.map(r => `${r.t_min.toFixed(2)},${r.tj.toFixed(3)},${r.ths.toFixed(3)},${r.tair.toFixed(3)}`).join("\n");
+  const blob = new Blob([header + body], { type: "text/csv;charset=utf-8;" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "lumovita_v3_virtual_lab_trace.csv";
+  a.click();
+}
+
+populateDashboardTables();
+drawStaticDashboardCharts();
+updateAll();
+</script>
+</body>
+</html>

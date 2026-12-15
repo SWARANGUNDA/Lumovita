@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use this computational research framework or dataset, please cite it using the metadata below."
+title: "LUMOVITA V3.0: A Computational Multiphysics Framework for Adaptive Optical Dosimetry, Thermal Management and Energy Optimization of Solar-Powered Multi-Wavelength LED Systems"
+type: software
+version: "3.0.0"
+date-released: "2026-12-15"
+authors:
+  - family-names: Gunda
+    given-names: Swaran
+    email: swarangunda023@gmail.com
+    affiliation: "Department of Computer Science, Keshav Memorial Institute of Technology (KMIT), Hyderabad, Telangana, India"
+keywords:
+  - photobiomodulation
+  - optical dosimetry
+  - solar energy
+  - LED array optimization
+  - predictive thermal control
+  - computational modelling
+  - multiphysics optimization
+notes: "Strictly computational research framework (V3.0); V1.0 was a 2025 qualitative hardware demonstrator and V2.0/V3.0 have not been physically manufactured or clinically validated. License pending explicit project owner approval."

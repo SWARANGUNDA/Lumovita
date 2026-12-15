@@ -1,0 +1,16 @@
+# Python caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Redundant release archive (generate locally or attach as GitHub Release asset)
+LUMOVITA_V3_PORTABLE.zip
+
+# Word/Office lock files
+~$*
+*.tmp
+
+# OS artifacts
+.DS_Store
+Thumbs.db

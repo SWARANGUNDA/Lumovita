@@ -1,0 +1,7 @@
+domain,metric,unit,n_samples,mean,std,p5_0,p95_0,distribution_basis
+Optical,Mode 1 Mean Irradiance,mW/cm^2,1000,5.3699012755744,0.598072292288728,4.432424253865472,6.394501191737494,Datasheet ref + Assumed Gaussian spreads
+Optical,Mode 1 Spatial CV,%,1000,8.150277758636532,0.5718135329325724,7.21891146701764,9.100023091955048,Assumed SMD placement + viewing angle spread
+Thermal,Integrated Peak Heatsink Temp,degC,500,34.03679994916325,3.672082230491179,27.5981113044001,38.545413044641286,Perturbed R/C/fan/noise/latency + Assumed Tamb
+Thermal,Integrated Fluence Error,%,500,0.09371183768927444,8.389995492479702,-13.118472979575746,13.413449376564918,Includes uncalibrated LED flux tolerance
+Energy,Usable Battery Capacity (80% DoD),Wh,1000,14.41360743166224,0.6050647184008298,13.433882692344614,15.3934009894664,Samsung 25R datasheet +/-4% capacity assumed
+Energy,Annual EAR @ 16 Exposures/Day,ratio,1000,1.7756683235661899,0.28353275303095954,1.3394568958150073,2.2458508968234034,NASA POWER 2024 +/-12% solar assumed
