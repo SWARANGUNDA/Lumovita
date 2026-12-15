@@ -111,7 +111,7 @@ Verified clean headless captures on port `8509–8512` (zero Streamlit runtime e
 
 ## 14. Manuscript Status & 15. Journal Shortlist
 
-* **Manuscript:** Complete draft compiled in Markdown, DOCX (`3.17 MB`), and PDF (`1.64 MB`), supported by `LUMOVITA_COVER_LETTER.docx` and `LUMOVITA_SUPPLEMENTARY_MATERIAL.pdf` (`4.17 MB`). **Not automatically submitted.**
+* **Manuscript:** Complete audited V3 draft compiled in Markdown, DOCX (`3.29 MB`, 11 figures), and PDF (`1.74 MB`), supported by `LUMOVITA_V3_COVER_LETTER.docx` and `LUMOVITA_V3_SUPPLEMENTARY_MATERIAL.pdf` (`4.17 MB`). **Not automatically submitted.**
 * **Shortlist (`reports/LUMOVITA_JOURNAL_SELECTION.md`):**
   1. *Health and Technology* (Springer Nature / WHO & IUPESM — Scopus Q2, Hybrid, `₹0 / $0` mandatory APC via subscription route) — **Primary recommendation**.
   2. *Medical & Biological Engineering & Computing (MBEC)* (Springer Nature — Scopus Q2 / SCIE, Hybrid zero-mandatory-APC route).
@@ -136,8 +136,8 @@ Observed phase execution timings recorded during generation: Phase 2C energy swe
 ## 18. Complete Key Deliverable Paths
 
 * **Code & Config:** `LUMOVITA_V3/app.py`, `LUMOVITA_V3/dashboard/data_bridge.py`, `LUMOVITA_V3/config/parameters.json`, `LUMOVITA_V3/config/parameter_sources.csv`, `LUMOVITA_V3/models/*.py`, `LUMOVITA_V3/simulations/*.py`, `LUMOVITA_V3/tests/*.py`
-* **Manuscript & Supplementary:** `LUMOVITA_V3/manuscript/LUMOVITA_RESEARCH_PAPER_FINAL.{md,docx,pdf}`, `LUMOVITA_V3/manuscript/LUMOVITA_COVER_LETTER.docx`, `LUMOVITA_V3/manuscript/LUMOVITA_JOURNAL_SELECTION.md`, `LUMOVITA_V3/supplementary/LUMOVITA_SUPPLEMENTARY_MATERIAL.pdf`
-* **Verification & Final Reports:** `LUMOVITA_V3/reports/LUMOVITA_FINAL_VERIFICATION_REPORT.md`, `LUMOVITA_V3/reports/LUMOVITA_FINAL_PROJECT_REPORT.md`, `LUMOVITA_V3/reports/LUMOVITA_MODEL_LIMITATIONS.md`, `LUMOVITA_V3/references/LUMOVITA_VERIFIED_REFERENCES.csv`
+* **Manuscript & Supplementary:** `LUMOVITA_V3/manuscript/LUMOVITA_V3_RESEARCH_PAPER_FINAL.{md,docx,pdf}`, `LUMOVITA_V3/manuscript/LUMOVITA_V3_COVER_LETTER.docx`, `LUMOVITA_V3/manuscript/LUMOVITA_JOURNAL_SELECTION.md`, `LUMOVITA_V3/supplementary/LUMOVITA_V3_SUPPLEMENTARY_MATERIAL.pdf`
+* **Verification & Final Reports:** `LUMOVITA_V3/reports/LUMOVITA_FINAL_VERIFICATION_REPORT.md`, `LUMOVITA_V3/reports/LUMOVITA_V3_MANUSCRIPT_VERIFICATION_REPORT.md`, `LUMOVITA_V3/reports/LUMOVITA_FINAL_PROJECT_REPORT.md`, `LUMOVITA_V3/reports/LUMOVITA_MODEL_LIMITATIONS.md`, `LUMOVITA_V3/references/LUMOVITA_VERIFIED_REFERENCES.csv`
 * **Release Packaging:** `LUMOVITA_V3/README.md`, `LUMOVITA_V3/requirements.txt`, `LUMOVITA_V3/CHANGELOG.md`, `LUMOVITA_V3/CITATION.cff`, `LUMOVITA_V3/LICENSE`, and portable bundle `../LUMOVITA_V3_PORTABLE.zip`
 
 ---
@@ -151,7 +151,7 @@ Observed phase execution timings recorded during generation: Phase 2C energy swe
 
 ## 20. Final Human-Review Checklist
 
-* [ ] Review `manuscript/LUMOVITA_RESEARCH_PAPER_FINAL.pdf` and verify author affiliation, email (`swarangunda023@gmail.com`), and figure formatting.
+* [ ] Review `manuscript/LUMOVITA_V3_RESEARCH_PAPER_FINAL.pdf` and verify author affiliation, email (`swarangunda023@gmail.com`), and figure formatting.
 * [ ] Confirm preferred SPDX license (`MIT` / `Apache-2.0` / etc.) to finalize `LICENSE`.
 * [ ] Verify current publisher portal rules (double-anonymous vs single-blind, AI disclosure wording, ONOS/Hybrid track selection) at *Health and Technology* prior to manual upload.
 * [ ] Test interactive workflows locally using `streamlit run app.py` and verify `LUMOVITA_V3_PORTABLE.zip`.
