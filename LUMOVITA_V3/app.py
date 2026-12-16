@@ -118,29 +118,89 @@ if page == PAGES[0]:
 # PAGE 2 — VIRTUAL DEVICE
 # =============================================================================
 elif page == PAGES[1]:
-    st.header("Virtual Device & Coupled Subsystem Schematic")
-    st.info("Distinction: Block geometry and working distance represent virtual CAD-free architecture; numerical metrics inside blocks come live from executable physics models.")
+    st.header("Virtual Device & V3.0 Design A Point-to-Point Wiring Blueprint")
+    st.info(
+        "Computational Design A Specification (Unbuilt in V3.0): Corrected single TPS61165 switched dual-bank topology, "
+        "TPS61023 5.0 V auxiliary fan boost, external CN3791 power-path guard, and NTC thermistor / Pin-3 CTRL lines."
+    )
 
     c1, c2, c3 = st.columns(3)
-    v_mode = c1.selectbox("Wavelength Mode", ["mode1", "mode2_blue"])
-    v_z = c2.slider("Adjustable Working Distance z (mm)", 20, 150, 50)
-    v_soc = c3.slider("Battery Pack SoC (%)", 10, 100, 85) / 100.0
+    v_mode = c1.selectbox("SW2 Mode Bank Selector", ["mode1", "mode2_blue"])
+    v_z = c2.slider("Working Distance z (mm)", 20, 150, 50)
+    v_soc = c3.slider("1S2P Pack SoC (%)", 10, 100, 85) / 100.0
 
     v_oc = batt.v_oc_from_soc(v_soc)
-    op = elec.evaluate_mode_at_operating_point(v_mode, elec.i_out_bulk, max(2.8, v_oc), t_j_c=35.0)
-    svg_html = f"""
-    <svg viewBox="0 0 880 290" style="width:100%; background:#0f172a; border:1px solid #334155; border-radius:8px;">
-      <path d="M165 65 L220 65 M370 65 L430 65 M510 110 L510 155 M430 205 L370 205 M220 205 L165 205" stroke="#38bdf8" stroke-width="2.5" fill="none"/>
-      <path d="M590 205 L650 205" stroke="#22c55e" stroke-width="2.5" fill="none"/>
-      <rect x="20" y="25" width="145" height="80" rx="8" fill="#172554" stroke="#38bdf8"/><text x="92" y="55" fill="#f8fafc" font-size="13" font-weight="bold" text-anchor="middle">5.0 W PV Panel</text><text x="92" y="80" fill="#38bdf8" font-size="11" text-anchor="middle">Vmp=9.0V | NOCT 45°C</text>
-      <rect x="220" y="25" width="150" height="80" rx="8" fill="#1e293b" stroke="#22c55e"/><text x="295" y="55" fill="#f8fafc" font-size="13" font-weight="bold" text-anchor="middle">CN3791 MPPT</text><text x="295" y="80" fill="#86efac" font-size="11" text-anchor="middle">4.20V | eta 90%</text>
-      <rect x="430" y="25" width="175" height="85" rx="8" fill="#1e293b" stroke="#f59e0b"/><text x="517" y="52" fill="#f8fafc" font-size="13" font-weight="bold" text-anchor="middle">1S2P INR18650-25R</text><text x="517" y="75" fill="#fde68a" font-size="11" text-anchor="middle">SoC {v_soc*100:.0f}% | Voc {v_oc:.2f}V</text><text x="517" y="94" fill="#94a3b8" font-size="10" text-anchor="middle">DW01A + 2xFS8205A PCM</text>
-      <rect x="430" y="155" width="175" height="90" rx="8" fill="#1e293b" stroke="#ef4444"/><text x="517" y="182" fill="#f8fafc" font-size="13" font-weight="bold" text-anchor="middle">TPS61165 CC Boost</text><text x="517" y="205" fill="#fca5a5" font-size="11" text-anchor="middle">{op['v_rail_v']:.1f}V | 350.9mA</text><text x="517" y="226" fill="#94a3b8" font-size="10" text-anchor="middle">I_pk {op['i_peak_a']:.2f}A (&lt;=0.96A)</text>
-      <rect x="220" y="155" width="150" height="90" rx="8" fill="#162032" stroke="#e2e8f0"/><text x="295" y="182" fill="#f8fafc" font-size="13" font-weight="bold" text-anchor="middle">36-LED MCPCB</text><text x="295" y="206" fill="#38bdf8" font-size="11" text-anchor="middle">{'Red+NIR 660/850' if v_mode=='mode1' else 'Blue 451 nm'}</text><text x="295" y="226" fill="#94a3b8" font-size="10" text-anchor="middle">60g Al Heatsink + TIM</text>
-      <rect x="20" y="155" width="145" height="90" rx="8" fill="#1e1b4b" stroke="#a855f7"/><text x="92" y="185" fill="#f8fafc" font-size="13" font-weight="bold" text-anchor="middle">Target Surface</text><text x="92" y="208" fill="#d8b4fe" font-size="11" text-anchor="middle">z = {v_z} mm | 40x40mm</text><text x="92" y="228" fill="#94a3b8" font-size="10" text-anchor="middle">In Air (Non-Contact)</text>
-      <rect x="650" y="155" width="200" height="90" rx="8" fill="#1e293b" stroke="#38bdf8"/><text x="750" y="182" fill="#f8fafc" font-size="13" font-weight="bold" text-anchor="middle">TPS61023 + 4010 Fan</text><text x="750" y="206" fill="#38bdf8" font-size="11" text-anchor="middle">+ Predictive MPC Loop</text><text x="750" y="226" fill="#94a3b8" font-size="10" text-anchor="middle">5.0V Aux | H_p = 20s</text>
-    </svg>"""
-    st.markdown(svg_html, unsafe_allow_html=True)
+    i_lim_cap = elec.max_tps61165_current_a(max(2.8, v_oc), 6.6 if v_mode == "mode1" else 6.2)
+    i_cmd_eff = min(elec.i_out_bulk, i_lim_cap)
+    op = elec.evaluate_mode_at_operating_point(v_mode, i_cmd_eff, max(2.8, v_oc), t_j_c=35.0)
+    ctrl_pct = (i_cmd_eff / elec.i_out_bulk) * 100.0
+
+    m1, m2, m3, m4 = st.columns(4)
+    m1.metric("Pack OCV (V)", f"{v_oc:.2f} V", f"SoC {v_soc*100:.0f}%")
+    m2.metric("Active Rail / Current", f"{op['v_rail_v']:.2f} V", f"{i_cmd_eff*1000:.1f} mA")
+    m3.metric("TPS61165 Peak Switch", f"{op['i_peak_a']:.2f} A", f"Limit <= {elec.i_lim_min:.2f} A")
+    m4.metric("CTRL Pin-3 Command", f"{ctrl_pct:.1f}%", "Pin-3 PWM / EasyScale")
+
+    tab_wire, tab_svg = st.tabs([
+        "Point-to-Point Circuit Diagram & Wire Schedule (W1–W18)",
+        "Live Interactive Block Schematic (SVG)",
+    ])
+    with tab_wire:
+        diag_path = V3_ROOT / "results" / "figures" / "fig37_v3_virtual_wiring_diagram.png"
+        if diag_path.exists():
+            st.image(str(diag_path), caption="LUMOVITA V3.0 Audited Design A Virtual Circuit & Point-to-Point Wiring Diagram (300 DPI).")
+
+        loop_filter = st.selectbox(
+            "Inspect Wiring Subsystem Loop",
+            [
+                "All Wires (W1–W18)",
+                "1. Solar Harvest & Power-Path (W1–W4)",
+                "2. Battery Bus, 5V Aux Boost & MCU Loop (W5–W15)",
+                "3. TPS61165 Driver, SW2 & Dual 36-LED Banks (W13, W16–W18)",
+            ],
+        )
+        wire_rows = [
+            {"Wire": "W1", "Loop": "1. Solar", "From": "5W PV [PV+]", "To": "CN3791 [VIN+]", "Rating": "9.0 Vmp MPPT Input"},
+            {"Wire": "W2", "Loop": "1. Solar", "From": "5W PV [PV-]", "To": "CN3791 [VIN-]", "Rating": "PV Ground Return"},
+            {"Wire": "W3", "Loop": "1. Solar", "From": "CN3791 [BAT+]", "To": "Power-Path [CHG+] + PCM [B+]", "Rating": "4.20 V CC/CV (90% eta)"},
+            {"Wire": "W4", "Loop": "1. Solar", "From": "CN3791 [BAT-]", "To": "Common GND + PCM [B-]", "Rating": "Charger Return"},
+            {"Wire": "W5", "Loop": "2. Power/Cool", "From": "1S2P PCM [P+]", "To": "SW1 Master [IN]", "Rating": "3.0–4.2 V (5.357 A OCP)"},
+            {"Wire": "W6", "Loop": "2. Power/Cool", "From": "SW1 Master [OUT]", "To": "Switched V_SW Bus", "Rating": "Master Enable Bus"},
+            {"Wire": "W7", "Loop": "2. Power/Cool", "From": "1S2P PCM [P-]", "To": "Common System GND", "Rating": "Main Pack Return"},
+            {"Wire": "W8", "Loop": "2. Power/Cool", "From": "Switched V_SW", "To": "TPS61023 [VIN]", "Rating": "5V Aux Regulator Input"},
+            {"Wire": "W9/10", "Loop": "2. Power/Cool", "From": "TPS61023 [5.0V / GND]", "To": "4010 Cooling Fan [+/-]", "Rating": "5.0 V Rail (0.652 W max, 92% eta)"},
+            {"Wire": "W11/12", "Loop": "2. Power/Cool", "From": "V_SW / Common GND", "To": "TPS61165 [VIN / GND]", "Rating": "Main Boost Supply (I_pk <= 0.96 A)"},
+            {"Wire": "W13", "Loop": "3. LED/Drive", "From": "MCU [CTRL]", "To": "TPS61165 [Pin 3 CTRL]", "Rating": "EasyScale / 5–40 kHz PWM (20–100%)"},
+            {"Wire": "W14", "Loop": "2. Power/Cool", "From": "MCU [FAN_PWM]", "To": "TPS61023 [EN/PWM]", "Rating": "Predictive MPC Duty u_fan"},
+            {"Wire": "W15", "Loop": "2. Power/Cool", "From": "MCPCB [NTC Sensor]", "To": "MCU [ADC_TEMP]", "Rating": "T_hs Limit Guard (<= 41.0 C)"},
+            {"Wire": "W16", "Loop": "3. LED/Drive", "From": "TPS61165 [LED+]", "To": "SW2 Selector [COM]", "Rating": "350.9 mA Boost Anode Bus"},
+            {"Wire": "W17a", "Loop": "3. LED/Drive", "From": "SW2 [M1 NO]", "To": "MCPCB [M1+ Anode]", "Rating": "6.60 V 12x3S Red+NIR + Ballasts"},
+            {"Wire": "W17b", "Loop": "3. LED/Drive", "From": "SW2 [M2 NO]", "To": "MCPCB [M2+ Anode]", "Rating": "6.20 V 18x2S Blue 451 nm Bank"},
+            {"Wire": "W18", "Loop": "3. LED/Drive", "From": "MCPCB [Shared LED-]", "To": "TPS61165 [FB / LED-]", "Rating": "0.57 Ohm Low-Side Shunt (0.200 V)"},
+        ]
+        df_w = pd.DataFrame(wire_rows)
+        if loop_filter.startswith("1."):
+            df_w = df_w[df_w["Loop"] == "1. Solar"]
+        elif loop_filter.startswith("2."):
+            df_w = df_w[df_w["Loop"] == "2. Power/Cool"]
+        elif loop_filter.startswith("3."):
+            df_w = df_w[df_w["Loop"].isin(["3. LED/Drive"])]
+        st.dataframe(df_w, use_container_width=True, hide_index=True)
+
+    with tab_svg:
+        svg_html = f"""
+        <svg viewBox="0 0 880 290" style="width:100%; background:#0f172a; border:1px solid #334155; border-radius:8px;">
+          <path d="M165 65 L220 65 M370 65 L430 65 M510 110 L510 155 M430 205 L370 205 M220 205 L165 205" stroke="#38bdf8" stroke-width="2.5" fill="none"/>
+          <path d="M590 205 L650 205" stroke="#22c55e" stroke-width="2.5" fill="none"/>
+          <rect x="20" y="25" width="145" height="80" rx="8" fill="#172554" stroke="#38bdf8"/><text x="92" y="55" fill="#f8fafc" font-size="13" font-weight="bold" text-anchor="middle">5.0 W PV Panel</text><text x="92" y="80" fill="#38bdf8" font-size="11" text-anchor="middle">Vmp=9.0V | NOCT 45°C</text>
+          <rect x="220" y="25" width="150" height="80" rx="8" fill="#1e293b" stroke="#22c55e"/><text x="295" y="55" fill="#f8fafc" font-size="13" font-weight="bold" text-anchor="middle">CN3791 + Ext Diode</text><text x="295" y="80" fill="#86efac" font-size="11" text-anchor="middle">4.20V | eta 90%</text>
+          <rect x="430" y="25" width="175" height="85" rx="8" fill="#1e293b" stroke="#f59e0b"/><text x="517" y="52" fill="#f8fafc" font-size="13" font-weight="bold" text-anchor="middle">1S2P INR18650-25R</text><text x="517" y="75" fill="#fde68a" font-size="11" text-anchor="middle">SoC {v_soc*100:.0f}% | Voc {v_oc:.2f}V</text><text x="517" y="94" fill="#94a3b8" font-size="10" text-anchor="middle">DW01A + 2xFS8205A PCM</text>
+          <rect x="430" y="155" width="175" height="90" rx="8" fill="#1e293b" stroke="#ef4444"/><text x="517" y="182" fill="#f8fafc" font-size="13" font-weight="bold" text-anchor="middle">TPS61165 + SW2</text><text x="517" y="205" fill="#fca5a5" font-size="11" text-anchor="middle">{op['v_rail_v']:.1f}V | {i_cmd_eff*1000:.1f}mA</text><text x="517" y="226" fill="#94a3b8" font-size="10" text-anchor="middle">I_pk {op['i_peak_a']:.2f}A (&lt;=0.96A)</text>
+          <rect x="220" y="155" width="150" height="90" rx="8" fill="#162032" stroke="#e2e8f0"/><text x="295" y="182" fill="#f8fafc" font-size="13" font-weight="bold" text-anchor="middle">Shared Al MCPCB</text><text x="295" y="206" fill="#38bdf8" font-size="11" text-anchor="middle">{'Red+NIR 12x3S' if v_mode=='mode1' else 'Blue 18x2S 451nm'}</text><text x="295" y="226" fill="#94a3b8" font-size="10" text-anchor="middle">60g Heatsink + NTC</text>
+          <rect x="20" y="155" width="145" height="90" rx="8" fill="#1e1b4b" stroke="#a855f7"/><text x="92" y="185" fill="#f8fafc" font-size="13" font-weight="bold" text-anchor="middle">Target Surface</text><text x="92" y="208" fill="#d8b4fe" font-size="11" text-anchor="middle">z = {v_z} mm | 40x40mm</text><text x="92" y="228" fill="#94a3b8" font-size="10" text-anchor="middle">In Air (Non-Contact)</text>
+          <rect x="650" y="155" width="200" height="90" rx="8" fill="#1e293b" stroke="#38bdf8"/><text x="750" y="182" fill="#f8fafc" font-size="13" font-weight="bold" text-anchor="middle">TPS61023 + 4010 Fan</text><text x="750" y="206" fill="#38bdf8" font-size="11" text-anchor="middle">+ Predictive MPC Loop</text><text x="750" y="226" fill="#94a3b8" font-size="10" text-anchor="middle">5.0V Aux | H_p = 20s</text>
+        </svg>"""
+        st.markdown(svg_html, unsafe_allow_html=True)
 
 # =============================================================================
 # PAGE 3 — OPTICAL SIMULATION
