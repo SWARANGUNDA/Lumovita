@@ -154,9 +154,10 @@ elif page == PAGES[1]:
             st.image(
                 str(proto_path),
                 caption=(
-                    "Conceptual compact enclosure visualization of LUMOVITA V3.0 Design A illustrating how the top 5.0 Wp solar panel, "
-                    "front SW1/SW2 toggle controls, CHG/OVT (41.0 C) status LEDs, articulated gooseneck, finned 60 g Al heatsink, "
-                    "4010 cooling fan grille, and aluminum MCPCB LED array integrate physically (visualization only; not physically fabricated in V3.0)."
+                    "Conceptual flush-nesting foldable packaging visualization of LUMOVITA V3.0 Design A showing the slim 5.0 Wp solar base pod, "
+                    "CNC-milled storage pocket, front SW1 (POWER) and SW2 (M1 / OFF / M2) micro-switches, CHG / 41C status LEDs, "
+                    "center-rear knurled titanium folding arm, ventilated aluminum MCPCB emitter head with NTC thermistor, and illuminated 40x40 mm optical target pad "
+                    "(conceptual visualization only; not physically fabricated in V3.0)."
                 ),
             )
             st.caption(
