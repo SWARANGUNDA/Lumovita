@@ -1,7 +1,7 @@
 # LUMOVITA V3.0 — Final Academic & Publication Audit Report
 
-**Audit Date:** 2026-12-15  
-**Target Manuscript Reviewed:** `LUMOVITA_V3_JOURNAL_MANUSCRIPT.docx` (`16` pages) / `.pdf` (`16` pages) & `LUMOVITA_V3_SUPPLEMENTARY_MATERIAL.pdf`  
+**Audit Date:** 2026-12-16  
+**Target Manuscript Reviewed:** `LUMOVITA_V3_JOURNAL_MANUSCRIPT_WITH_WIRING.docx` / `LUMOVITA_V3_JOURNAL_MANUSCRIPT.pdf` (`17` pages, Figures `1–11`) & `LUMOVITA_V3_SUPPLEMENTARY_MATERIAL.pdf` (`13` pages)  
 **Pre-Refinement Archive:** `LUMOVITA_V3/manuscript/archive_pre_refinement/` (all earlier drafts preserved untouched)
 
 ---
