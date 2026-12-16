@@ -142,11 +142,30 @@ elif page == PAGES[1]:
     m3.metric("TPS61165 Peak Switch", f"{op['i_peak_a']:.2f} A", f"Limit <= {elec.i_lim_min:.2f} A")
     m4.metric("CTRL Pin-3 Command", f"{ctrl_pct:.1f}%", "Pin-3 PWM / EasyScale")
 
-    tab_interactive, tab_wire, tab_svg = st.tabs([
+    tab_proto, tab_interactive, tab_wire, tab_svg = st.tabs([
+        "Compact Prototype Concept (3D Visual)",
         "Interactive Hardware & PCB Workbench (Live Switches)",
         "300-DPI Point-to-Point Wiring Blueprint & Schedule",
         "Live Parametric Block Schematic (SVG)",
     ])
+    with tab_proto:
+        proto_path = V3_ROOT / "results" / "figures" / "fig38_v3_compact_prototype_concept.png"
+        if proto_path.exists():
+            st.image(
+                str(proto_path),
+                caption=(
+                    "Conceptual compact enclosure visualization of LUMOVITA V3.0 Design A illustrating how the top 5.0 Wp solar panel, "
+                    "front SW1/SW2 toggle controls, CHG/OVT (41.0 C) status LEDs, articulated gooseneck, finned 60 g Al heatsink, "
+                    "4010 cooling fan grille, and aluminum MCPCB LED array integrate physically (visualization only; not physically fabricated in V3.0)."
+                ),
+            )
+            st.caption(
+                "Note: Inside this compact chassis, the single TPS61165 CC boost, TPS61023 5.0 V aux boost, CN3791 + Power-Path OR-ing, "
+                "MCU controller, and 1S2P INR18650-25R pack are arranged per the audited Design A wiring workbench."
+            )
+        else:
+            st.warning("Conceptual prototype render not found.")
+
     with tab_interactive:
         wb_path = V3_ROOT / "virtual_lab" / "lumovita_v3_hardware_workbench.html"
         if wb_path.exists():
