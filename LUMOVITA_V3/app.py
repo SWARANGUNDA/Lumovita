@@ -12,6 +12,7 @@ import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
+import streamlit.components.v1 as components
 
 V3_ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(V3_ROOT))
@@ -141,10 +142,18 @@ elif page == PAGES[1]:
     m3.metric("TPS61165 Peak Switch", f"{op['i_peak_a']:.2f} A", f"Limit <= {elec.i_lim_min:.2f} A")
     m4.metric("CTRL Pin-3 Command", f"{ctrl_pct:.1f}%", "Pin-3 PWM / EasyScale")
 
-    tab_wire, tab_svg = st.tabs([
-        "Point-to-Point Circuit Diagram & Wire Schedule (W1–W18)",
-        "Live Interactive Block Schematic (SVG)",
+    tab_interactive, tab_wire, tab_svg = st.tabs([
+        "Interactive Hardware & PCB Workbench (Live Switches)",
+        "300-DPI Point-to-Point Wiring Blueprint & Schedule",
+        "Live Parametric Block Schematic (SVG)",
     ])
+    with tab_interactive:
+        wb_path = V3_ROOT / "virtual_lab" / "lumovita_v3_hardware_workbench.html"
+        if wb_path.exists():
+            components.html(wb_path.read_text(encoding="utf-8"), height=960, scrolling=True)
+        else:
+            st.warning("Interactive HTML workbench not found.")
+
     with tab_wire:
         diag_path = V3_ROOT / "results" / "figures" / "fig37_v3_virtual_wiring_diagram.png"
         if diag_path.exists():
@@ -153,30 +162,31 @@ elif page == PAGES[1]:
         loop_filter = st.selectbox(
             "Inspect Wiring Subsystem Loop",
             [
-                "All Wires (W1–W18)",
+                "All Wires (W1–W17 / 18 Leads)",
                 "1. Solar Harvest & Power-Path (W1–W4)",
-                "2. Battery Bus, 5V Aux Boost & MCU Loop (W5–W15)",
-                "3. TPS61165 Driver, SW2 & Dual 36-LED Banks (W13, W16–W18)",
+                "2. Battery Bus, 5V Aux Boost & MCU Loop (W5–W14)",
+                "3. TPS61165 Driver, SW2 & Dual 36-LED Banks (W15–W17)",
             ],
         )
         wire_rows = [
-            {"Wire": "W1", "Loop": "1. Solar", "From": "5W PV [PV+]", "To": "CN3791 [VIN+]", "Rating": "9.0 Vmp MPPT Input"},
-            {"Wire": "W2", "Loop": "1. Solar", "From": "5W PV [PV-]", "To": "CN3791 [VIN-]", "Rating": "PV Ground Return"},
-            {"Wire": "W3", "Loop": "1. Solar", "From": "CN3791 [BAT+]", "To": "Power-Path [CHG+] + PCM [B+]", "Rating": "4.20 V CC/CV (90% eta)"},
-            {"Wire": "W4", "Loop": "1. Solar", "From": "CN3791 [BAT-]", "To": "Common GND + PCM [B-]", "Rating": "Charger Return"},
+            {"Wire": "W1", "Loop": "1. Solar", "From": "5W PV [PV+]", "To": "CN3791 [VIN+]", "Rating": "9.0 Vmp MPPT Input (0.556 A)"},
+            {"Wire": "W2", "Loop": "1. Solar", "From": "5W PV [PV-]", "To": "CN3791 [VIN-]", "Rating": "PV Negative Ground Return"},
+            {"Wire": "W3", "Loop": "1. Solar", "From": "CN3791 [BAT+] + Ext OR-ing", "To": "1S2P PCM [P+ Bus]", "Rating": "4.20 V CC/CV + OR-ing Guard (90% eta)"},
+            {"Wire": "W4", "Loop": "1. Solar", "From": "CN3791 [BAT-]", "To": "1S2P PCM [P- GND]", "Rating": "Charger Ground Return"},
             {"Wire": "W5", "Loop": "2. Power/Cool", "From": "1S2P PCM [P+]", "To": "SW1 Master [IN]", "Rating": "3.0–4.2 V (5.357 A OCP)"},
-            {"Wire": "W6", "Loop": "2. Power/Cool", "From": "SW1 Master [OUT]", "To": "Switched V_SW Bus", "Rating": "Master Enable Bus"},
-            {"Wire": "W7", "Loop": "2. Power/Cool", "From": "1S2P PCM [P-]", "To": "Common System GND", "Rating": "Main Pack Return"},
-            {"Wire": "W8", "Loop": "2. Power/Cool", "From": "Switched V_SW", "To": "TPS61023 [VIN]", "Rating": "5V Aux Regulator Input"},
-            {"Wire": "W9/10", "Loop": "2. Power/Cool", "From": "TPS61023 [5.0V / GND]", "To": "4010 Cooling Fan [+/-]", "Rating": "5.0 V Rail (0.652 W max, 92% eta)"},
-            {"Wire": "W11/12", "Loop": "2. Power/Cool", "From": "V_SW / Common GND", "To": "TPS61165 [VIN / GND]", "Rating": "Main Boost Supply (I_pk <= 0.96 A)"},
-            {"Wire": "W13", "Loop": "3. LED/Drive", "From": "MCU [CTRL]", "To": "TPS61165 [Pin 3 CTRL]", "Rating": "EasyScale / 5–40 kHz PWM (20–100%)"},
-            {"Wire": "W14", "Loop": "2. Power/Cool", "From": "MCU [FAN_PWM]", "To": "TPS61023 [EN/PWM]", "Rating": "Predictive MPC Duty u_fan"},
-            {"Wire": "W15", "Loop": "2. Power/Cool", "From": "MCPCB [NTC Sensor]", "To": "MCU [ADC_TEMP]", "Rating": "T_hs Limit Guard (<= 41.0 C)"},
-            {"Wire": "W16", "Loop": "3. LED/Drive", "From": "TPS61165 [LED+]", "To": "SW2 Selector [COM]", "Rating": "350.9 mA Boost Anode Bus"},
-            {"Wire": "W17a", "Loop": "3. LED/Drive", "From": "SW2 [M1 NO]", "To": "MCPCB [M1+ Anode]", "Rating": "6.60 V 12x3S Red+NIR + Ballasts"},
-            {"Wire": "W17b", "Loop": "3. LED/Drive", "From": "SW2 [M2 NO]", "To": "MCPCB [M2+ Anode]", "Rating": "6.20 V 18x2S Blue 451 nm Bank"},
-            {"Wire": "W18", "Loop": "3. LED/Drive", "From": "MCPCB [Shared LED-]", "To": "TPS61165 [FB / LED-]", "Rating": "0.57 Ohm Low-Side Shunt (0.200 V)"},
+            {"Wire": "W6", "Loop": "2. Power/Cool", "From": "SW1 Master [OUT]", "To": "TPS61023 + MCU [V_SW]", "Rating": "Switched System Bus V_SW"},
+            {"Wire": "W7", "Loop": "2. Power/Cool", "From": "1S2P PCM [P-]", "To": "Common System GND", "Rating": "Master System Ground Return"},
+            {"Wire": "W8", "Loop": "2. Power/Cool", "From": "TPS61023 [5.0V OUT]", "To": "4010 Fan [FAN 5V+]", "Rating": "5.0 V Aux Rail (0.652 W max, 92% eta)"},
+            {"Wire": "W9", "Loop": "2. Power/Cool", "From": "4010 Fan [FAN -]", "To": "Common System GND", "Rating": "Fan Aux Return Path"},
+            {"Wire": "W10", "Loop": "2. Power/Cool", "From": "SW1 Master [OUT]", "To": "TPS61165 [VIN+]", "Rating": "Main Boost Input (I_pk <= 0.96 A)"},
+            {"Wire": "W11", "Loop": "2. Power/Cool", "From": "Common System GND", "To": "TPS61165 [GND-]", "Rating": "Driver Power Ground"},
+            {"Wire": "W12", "Loop": "2. Power/Cool", "From": "MCU [CTRL Out]", "To": "TPS61165 [Pin 3 CTRL]", "Rating": "EasyScale / 5–40 kHz PWM (20–100%)"},
+            {"Wire": "W13", "Loop": "2. Power/Cool", "From": "MCU [FAN_PWM]", "To": "TPS61023 [EN/PWM]", "Rating": "Predictive MPC Duty u_fan"},
+            {"Wire": "W14", "Loop": "2. Power/Cool", "From": "MCPCB [NTC Sensor]", "To": "MCU [ADC_TEMP]", "Rating": "Heatsink Guard (T_hs <= 41.0 C)"},
+            {"Wire": "W15", "Loop": "3. LED/Drive", "From": "TPS61165 [LED+]", "To": "SW2 Selector [COM]", "Rating": "350.9 mA CC Feed (Pre-Enable Interlock)"},
+            {"Wire": "W16a", "Loop": "3. LED/Drive", "From": "SW2 [M1 NO]", "To": "MCPCB [M1+ Anode]", "Rating": "6.60 V 12x3S Red+NIR + Ballasts"},
+            {"Wire": "W16b", "Loop": "3. LED/Drive", "From": "SW2 [M2 NO]", "To": "MCPCB [M2+ Anode]", "Rating": "6.20 V 18x2S Blue 451 nm Bank"},
+            {"Wire": "W17", "Loop": "3. LED/Drive", "From": "MCPCB [Shared LED-]", "To": "TPS61165 [FB / LED-]", "Rating": "0.57 Ohm Low-Side Shunt (0.200 V)"},
         ]
         df_w = pd.DataFrame(wire_rows)
         if loop_filter.startswith("1."):
